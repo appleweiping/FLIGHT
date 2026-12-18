@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-18",
+  "auditor": "zero-context-subagent-88d7d241bbabc3e849ab50662bb20a43",
+  "round1_agent_id": "aa131cd78ede91d4ea8559d8e70d90b9",
+  "round2_agent_id": "88d7d241bbabc3e849ab50662bb20a43",
+  "trace_path": ".aris/traces/experiment-audit/2026-12-18_run02/",
+  "overall_verdict": "warn",
+  "integrity_status": "warn",
+  "checks": {
+    "gt_provenance": {
+      "status": "pass",
+      "details": "100% dataset-provided human labels (CIFAR-10, MedMNIST v2, MNIST) or exact deterministic arithmetic/grammar rules; zero model-derived ground truth; procedural CIFAR-10-C and 49-step 16-px psMNIST disclosed."
+    },
+    "score_normalization": {
+      "status": "pass",
+      "details": "Zero prediction-statistic self-normalization; raw accuracy and error metrics reported alongside relative retention and ResNet_Compact-anchored mCE."
+    },
+    "result_existence": {
+      "status": "pass",
+      "details": "All 9 result JSON artifacts and 427 cache files exist; 0 numerical mismatches across ~550 verified values; status DONE."
+    },
+    "dead_code": {
+      "status": "pass",
+      "details": "All metric and benchmark evaluation functions are actively called in run_all_experiments.py, unit-tested in tests/test_flight.py, and recorded in results/*.json."
+    },
+    "scope": {
+      "status": "warn",
+      "details": "Requires explicit manuscript qualifiers for 384-node mesoscale resolution, 5,000-sample low-data vision splits, single-seed (seed=42) 21-graph ensemble & E8 checkpoint diagnostics, untrained compiled prior Jacobian in E8A, front-end FlyVis/T4-T5 encoders, and E6 developmental freeze vs intermediate-task plasticity."
+    },
+    "eval_type": "real_gt"
+  },
+  "claims": [
+    {"id": "C1", "impact": "needs_qualifier"},
+    {"id": "C2", "impact": "needs_qualifier"},
+    {"id": "C3", "impact": "supported"},
+    {"id": "C4", "impact": "needs_qualifier"},
+    {"id": "C5", "impact": "needs_qualifier"},
+    {"id": "C6", "impact": "needs_qualifier"}
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "verdict": "PASS",
+  "hallucination_rate": 0.0,
+  "pending_rate": 0.0,
+  "warnings": [],
+  "papers": [
+    {
+      "id": "dorkenwald2024neuronal",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07558-y"
+      }
+    },
+    {
+      "id": "schlegel2024whole",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07686-5"
+      }
+    },
+    {
+      "id": "lin2024network",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07968-y"
+      }
+    },
+    {
+      "id": "shiu2024drosophila",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07763-9"
+      }
+    },
+    {
+      "id": "lappalainen2024connectome",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07939-3"
+      }
+    },
+    {
+      "id": "pospisil2024fly",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-024-07982-0"
+      }
+    },
+    {
+      "id": "eckstein2024neurotransmitter",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1016/j.cell.2024.03.016"
+      }
+    },
+    {
+      "id": "berg2026sexual",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1016/j.cell.2026.08.015"
+      }
+    },
+    {
+      "id": "wangchen2024neuromechfly",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41592-024-02497-y"
+      }
+    },
+    {
+      "id": "vaxenburg2025whole",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/s41586-025-09029-4"
+      }
+    },
+    {
+      "id": "cho2026drosophila",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2610.10014"
+      }
+    },
+    {
+      "id": "li2026from",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2610.08418"
+      }
+    },
+    {
+      "id": "dhiman2026topological",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2604.04033"
+      }
+    },
+    {
+      "id": "jin2026whole",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2602.17997"
+      }
+    },
+    {
+      "id": "zhang2026flycns",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2609.28816"
+      }
+    },
+    {
+      "id": "wang2026flynn",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2607.00025"
+      }
+    },
+    {
+      "id": "networkgeom2026drosophila",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2602.16417"
+      }
+    },
+    {
+      "id": "dasgupta2017neural",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1126/science.aam9868"
+      }
+    },
+    {
+      "id": "liang2021can",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2101.06887"
+      }
+    },
+    {
+      "id": "hasani2021liquid",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2006.04439"
+      }
+    },
+    {
+      "id": "hasani2022closed",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2106.13898"
+      }
+    },
+    {
+      "id": "neftci2019surrogate",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1901.09948"
+      }
+    },
+    {
+      "id": "fang2021deep",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2102.04159"
+      }
+    },
+    {
+      "id": "fremaux2016neuromodulated",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1510.08675"
+      }
+    },
+    {
+      "id": "aso2014neuronal",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.7554/elife.04577"
+      }
+    },
+    {
+      "id": "seelig2015neural",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1038/nature14446"
+      }
+    },
+    {
+      "id": "maslov2002specificity",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "cond-mat/0205380"
+      }
+    },
+    {
+      "id": "rajan2006eigenvalue",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1103/physrevlett.97.188104"
+      }
+    },
+    {
+      "id": "murphy2009balanced",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1016/j.neuron.2009.02.005"
+      }
+    },
+    {
+      "id": "hendrycks2019benchmarking",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1903.12261"
+      }
+    },
+    {
+      "id": "yang2023medmnist",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2110.14795"
+      }
+    },
+    {
+      "id": "he2016deep",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1512.03385"
+      }
+    },
+    {
+      "id": "dosovitskiy2021image",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2010.11929"
+      }
+    },
+    {
+      "id": "liu2022convnet",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2201.03545"
+      }
+    },
+    {
+      "id": "kirkpatrick2017overcoming",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1612.00796"
+      }
+    },
+    {
+      "id": "kornblith2019similarity",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1905.00414"
+      }
+    },
+    {
+      "id": "morra2025connectomes",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1007/s11047-025-10020-1"
+      }
+    },
+    {
+      "id": "loshchilov2019decoupled",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1711.05101"
+      }
+    },
+    {
+      "id": "debelle1994associative",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1126/science.8303280"
+      }
+    },
+    {
+      "id": "turrigiano2008self",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1016/j.cell.2008.10.008"
+      }
+    },
+    {
+      "id": "chaudhuri2015large",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1016/j.neuron.2015.09.008"
+      }
+    }
+  ],
+  "total_verified": 41
+}

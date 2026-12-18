@@ -1,0 +1,174 @@
+{
+  "compile_wall_seconds": 74.99,
+  "flyvis_optic_lobe": {
+    "num_cell_types": 65,
+    "total_column_synapses": 8087.251953125,
+    "center_synapses": 3830.36669921875,
+    "surround_synapses": 4256.88525390625,
+    "on_channel_types": [
+      "L1",
+      "L5",
+      "Mi1",
+      "Mi4",
+      "Mi9",
+      "T4a",
+      "T4b",
+      "T4c",
+      "T4d",
+      "Tm3"
+    ],
+    "off_channel_types": [
+      "L2",
+      "L3",
+      "L4",
+      "T5a",
+      "T5b",
+      "T5c",
+      "T5d",
+      "Tm1",
+      "Tm2",
+      "Tm4",
+      "Tm9"
+    ],
+    "output_projection_types": [
+      "T4a",
+      "T4b",
+      "T4c",
+      "T4d",
+      "T5a",
+      "T5b",
+      "T5c",
+      "T5d",
+      "TmY3",
+      "TmY4",
+      "TmY5a",
+      "TmY14",
+      "TmY15",
+      "TmY18"
+    ]
+  },
+  "flywire_whole_brain": {
+    "dataset": "FlyWire v783 (FAFB) + Eckstein2024 Neurotransmitters + Schlegel2024 Annotations",
+    "zenodo_record": "10.5281/zenodo.10676866",
+    "total_proofread_neurons": 139248,
+    "total_synaptic_contacts": 54492922,
+    "total_neuropil_edge_records": 16847997,
+    "neurotransmitter_neuron_counts": {
+      "acetylcholine": 86795,
+      "glutamate": 24875,
+      "gaba": 19171,
+      "dopamine": 5909,
+      "serotonin": 2282,
+      "octopamine": 216
+    },
+    "superclass_neuron_counts": {
+      "optic": 77541,
+      "central": 32383,
+      "sensory": 16907,
+      "visual_projection": 8038,
+      "ascending": 1750,
+      "descending": 1303,
+      "sensory_ascending": 612,
+      "visual_centrifugal": 524,
+      "motor": 110,
+      "endocrine": 80
+    },
+    "compiled_population_nodes": 384,
+    "compiled_mapped_neurons": 23343,
+    "compiled_directed_edges": 9762,
+    "compiled_synapses_represented": 3680323.0,
+    "compiled_edge_density": 0.0662027969956398,
+    "compiled_reciprocity": 0.7157563025210084,
+    "excitatory_ach_populations": 272,
+    "inhibitory_gaba_glut_populations": 112,
+    "glutamatergic_shunt_populations": 41,
+    "neuromodulatory_dan_oan_populations": 61
+  },
+  "rewiring_swap_statistics": {
+    "num_rewired_graphs": 20,
+    "swaps_per_edge": 8,
+    "mean_edge_overlap_fraction": 0.12733193337917328,
+    "min_edge_overlap_fraction": 0.12163865566253662,
+    "max_edge_overlap_fraction": 0.13350839912891388
+  },
+  "structural_comparison": {
+    "anatomical": {
+      "num_nodes": 384,
+      "num_directed_offdiag_edges": 9520,
+      "reciprocity": 0.7157562971115112,
+      "feedforward_loop_motifs": 141034.0,
+      "directed_3cycle_motifs": 43278.0,
+      "compartment_segregation_fraction": 0.5950630307197571,
+      "mean_min_sensory_to_output_distance": 1.078125,
+      "output_reachability_fraction": 1.0,
+      "largest_scc_fraction": 0.9817708333333334
+    },
+    "degree_preserving_20_ensemble": {
+      "num_nodes": {
+        "mean": 384.0,
+        "std": 0.0,
+        "min": 384.0,
+        "max": 384.0
+      },
+      "num_directed_offdiag_edges": {
+        "mean": 9520.0,
+        "std": 0.0,
+        "min": 9520.0,
+        "max": 9520.0
+      },
+      "reciprocity": {
+        "mean": 0.11264705955982209,
+        "std": 0.0035921296071514544,
+        "min": 0.10294117778539658,
+        "max": 0.11827731132507324
+      },
+      "feedforward_loop_motifs": {
+        "mean": 35606.4,
+        "std": 253.1134923310095,
+        "min": 35033.0,
+        "max": 36167.0
+      },
+      "directed_3cycle_motifs": {
+        "mean": 11411.55,
+        "std": 103.90499266156559,
+        "min": 11215.0,
+        "max": 11611.0
+      },
+      "compartment_segregation_fraction": {
+        "mean": 0.29223739355802536,
+        "std": 0.0033623153902884104,
+        "min": 0.28623950481414795,
+        "max": 0.2988445460796356
+      },
+      "mean_min_sensory_to_output_distance": {
+        "mean": 1.0328125,
+        "std": 0.014740595518838443,
+        "min": 1.0,
+        "max": 1.0625
+      },
+      "output_reachability_fraction": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "largest_scc_fraction": {
+        "mean": 0.9921875,
+        "std": 0.0,
+        "min": 0.9921875,
+        "max": 0.9921875
+      }
+    },
+    "erdos_renyi_null": {
+      "num_nodes": 384,
+      "num_directed_offdiag_edges": 9520,
+      "reciprocity": 0.0676470622420311,
+      "feedforward_loop_motifs": 15233.0,
+      "directed_3cycle_motifs": 5004.0,
+      "compartment_segregation_fraction": 0.26418066024780273,
+      "mean_min_sensory_to_output_distance": 1.0,
+      "output_reachability_fraction": 1.0,
+      "largest_scc_fraction": 1.0
+    }
+  }
+}

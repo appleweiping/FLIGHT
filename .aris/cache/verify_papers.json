@@ -1,0 +1,392 @@
+{
+  "arxiv:2610.10014": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2610.10014"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2610.08418": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2610.08418"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2604.04033": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2604.04033"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2602.17997": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2602.17997"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2609.28816": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2609.28816"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2607.00025": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2607.00025"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2602.16417": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2602.16417"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2101.06887": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2101.06887"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2006.04439": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2006.04439"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2106.13898": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2106.13898"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1901.09948": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1901.09948"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2102.04159": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2102.04159"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1510.08675": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1510.08675"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:cond-mat/0205380": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "cond-mat/0205380"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1903.12261": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1903.12261"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2110.14795": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2110.14795"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1512.03385": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1512.03385"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2010.11929": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2010.11929"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:2201.03545": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2201.03545"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1612.00796": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1612.00796"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1905.00414": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1905.00414"
+    },
+    "ts": 1797551145.8822653
+  },
+  "arxiv:1711.05101": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "1711.05101"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07558-y": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07558-y"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07686-5": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07686-5"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07968-y": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07968-y"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07763-9": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07763-9"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07939-3": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07939-3"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-024-07982-0": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-024-07982-0"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1016/j.cell.2024.03.016": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1016/j.cell.2024.03.016"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1016/j.cell.2026.08.006": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1016/j.cell.2026.08.006"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41592-024-02497-y": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41592-024-02497-y"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/s41586-025-08829-y": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/s41586-025-08829-y"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1126/science.aam9868": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1126/science.aam9868"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.7554/elife.04577": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.7554/elife.04577"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1038/nature14446": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1038/nature14446"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1103/physrevlett.97.188104": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1103/physrevlett.97.188104"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1016/j.neuron.2009.02.005": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1016/j.neuron.2009.02.005"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1007/s11047-025-10015-9": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_unverified_s2_pending",
+    "identifiers": {
+      "doi": "10.1007/s11047-025-10015-9"
+    },
+    "ts": 1797551145.8822653
+  },
+  "doi:10.1007/s11047-025-10020-1": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.1007/s11047-025-10020-1"
+    },
+    "ts": 1797551229.3500793
+  }
+}

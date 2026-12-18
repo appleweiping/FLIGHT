@@ -1,0 +1,29 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "WARN",
+  "reason_code": "minor_gaps",
+  "summary": "ICCV2027: 0 FATAL, 0 CRITICAL, 0 MAJOR issues across Propositions 3.1-3.2 and Equations 1-9. Counterexample red-team pass succeeded; exact parameter/equation alignment verified against compiler.py, dynamics.py, plasticity.py, and flight_net.py.",
+  "issue_counts": {
+    "fatal": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+  },
+  "audited_input_hashes": {
+    "main.tex": "sha256:826fcd9ff2195edaf196ea9ae2c08653ae9a657f09e71fbe2c373f481fbb72ab",
+    "../../flight/connectome/compiler.py": "sha256:9b957ef3a871359ba72e5da3b5ddb53abc4b0f13e56c441ded0b6713b5ad2227",
+    "../../flight/modules/dynamics.py": "sha256:72bcc9d6a078c351ad464ab2030441675b9bd91ffa173ac8909150bedab7a584",
+    "../../flight/modules/plasticity.py": "sha256:8af3e6d4b683d61223b9cfe2b347b9d8d0ed23d3b3f9b7b38af98f1af33b73c4",
+    "../../flight/modules/flight_net.py": "sha256:5ab6447a904bd6ce0563a2423f1808ed7e7e2bbc0b99ab4f24275dca34b62abc"
+  },
+  "trace_path": "../../.aris/traces/proof-checker/2026-12-18_final/trace.md",
+  "agent_id": "2c8328fa75d8366cb9e52091a66bba89",
+  "executor_model": "gemini-antigravity-native",
+  "executor_family": "google",
+  "reviewer_model": "gemini-antigravity-native",
+  "reviewer_family": "google",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewer_reasoning": "max",
+  "generated_at": "2026-12-18T17:42:10Z"
+}

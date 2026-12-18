@@ -1,0 +1,290 @@
+{
+  "experiment_id": "E7_Component_and_Topological_Ablations",
+  "eval_type": "real_gt",
+  "seeds": [
+    42,
+    137,
+    2027
+  ],
+  "ablations": {
+    "FLIGHT_Full": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 53.93333333333334,
+        "std": 2.2143471573656544,
+        "min": 51.4,
+        "max": 55.50000000000001,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 37.724888960520424,
+        "std": 0.6939963396199644,
+        "min": 37.10266665617625,
+        "max": 38.47333347797394,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 63.020833333333336,
+        "std": 28.355536643367078,
+        "min": 30.729166666666668,
+        "max": 83.85416666666666,
+        "n_seeds": 3
+      }
+    },
+    "wo_Dale_Polarity": {
+      "flags": {
+        "enforce_dale": false,
+        "enable_shunting": false,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 51.23333333333333,
+        "std": 2.3965252624024935,
+        "min": 49.8,
+        "max": 54.0,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 38.09244437681304,
+        "std": 1.5968860206542734,
+        "min": 36.62533318003019,
+        "max": 39.79333317279816,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 83.15972222222221,
+        "std": 4.177503269276381,
+        "min": 79.16666666666666,
+        "max": 87.5,
+        "n_seeds": 3
+      }
+    },
+    "wo_Divisive_Shunting": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": false,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 52.73333333333334,
+        "std": 0.5131601439446888,
+        "min": 52.300000000000004,
+        "max": 53.300000000000004,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 37.5097778307067,
+        "std": 1.1819126836795772,
+        "min": 36.39733336369196,
+        "max": 38.75066645940145,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 65.97222222222223,
+        "std": 15.178814579440555,
+        "min": 48.95833333333333,
+        "max": 78.125,
+        "n_seeds": 3
+      }
+    },
+    "wo_Heterogeneous_Timescales": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": false,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 53.53333333333334,
+        "std": 2.668957349478134,
+        "min": 50.7,
+        "max": 56.00000000000001,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 38.722222328186035,
+        "std": 0.6833659088308778,
+        "min": 38.08133355776469,
+        "max": 39.4413334329923,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 27.777777777777775,
+        "std": 24.990956118793882,
+        "min": 0.0,
+        "max": 48.4375,
+        "n_seeds": 3
+      }
+    },
+    "wo_MushroomBody_APL_kWTA": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": false,
+        "enable_dtep": true
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 53.63333333333333,
+        "std": 1.1015141094572214,
+        "min": 52.900000000000006,
+        "max": 54.900000000000006,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 37.87288895580503,
+        "std": 0.8353248206127191,
+        "min": 36.95600018898646,
+        "max": 38.590666711330414,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 21.006944444444446,
+        "std": 12.328833873320134,
+        "min": 6.770833333333333,
+        "max": 28.125,
+        "n_seeds": 3
+      }
+    },
+    "wo_Dopaminergic_DTEP": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": false
+      },
+      "substrate": "FlyWire_v783_Anatomical",
+      "cifar10_clean_acc": {
+        "mean": 53.333333333333336,
+        "std": 0.461880215351699,
+        "min": 52.800000000000004,
+        "max": 53.6,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 38.42577772670322,
+        "std": 0.44982247214241444,
+        "min": 37.90933314959208,
+        "max": 38.73200007279714,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 63.020833333333336,
+        "std": 15.17583571284736,
+        "min": 50.0,
+        "max": 79.6875,
+        "n_seeds": 3
+      }
+    },
+    "DegPres_Rewired_Topology": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "DegPres_Rewire_00",
+      "cifar10_clean_acc": {
+        "mean": 52.93333333333334,
+        "std": 2.2030282189144437,
+        "min": 50.8,
+        "max": 55.2,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 36.65555559926563,
+        "std": 2.3887638342168236,
+        "min": 34.56666672229767,
+        "max": 39.26000006993612,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 27.256944444444446,
+        "std": 14.094613538051943,
+        "min": 11.458333333333332,
+        "max": 38.54166666666667,
+        "n_seeds": 3
+      }
+    },
+    "Sign_Shuffled_Connectome": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "Sign_Shuffled_Null",
+      "cifar10_clean_acc": {
+        "mean": 52.03333333333334,
+        "std": 1.5885003409925138,
+        "min": 50.2,
+        "max": 53.0,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 37.224444488684334,
+        "std": 0.7021191165294081,
+        "min": 36.58533349633217,
+        "max": 37.97600011030833,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 16.145833333333332,
+        "std": 6.649554861876929,
+        "min": 10.416666666666668,
+        "max": 23.4375,
+        "n_seeds": 3
+      }
+    },
+    "Erdos_Renyi_Topology": {
+      "flags": {
+        "enforce_dale": true,
+        "enable_shunting": true,
+        "heterogeneous_timescales": true,
+        "enable_apl_kwta": true,
+        "enable_dtep": true
+      },
+      "substrate": "Erdos_Renyi_Null",
+      "cifar10_clean_acc": {
+        "mean": 54.6,
+        "std": 1.0535653752852743,
+        "min": 53.6,
+        "max": 55.7,
+        "n_seeds": 3
+      },
+      "cifar10c_corrupt_acc": {
+        "mean": 39.42888890372382,
+        "std": 0.7778880548583725,
+        "min": 38.785333593686424,
+        "max": 40.29333335161209,
+        "n_seeds": 3
+      },
+      "flycomp_4ineq_acc": {
+        "mean": 63.194444444444436,
+        "std": 8.07431663488436,
+        "min": 55.208333333333336,
+        "max": 71.35416666666666,
+        "n_seeds": 3
+      }
+    }
+  }
+}

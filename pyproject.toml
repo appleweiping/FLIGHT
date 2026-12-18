@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flight-connectome"
+version = "1.0.0"
+description = "FLIGHT: Fly-Connectome Inhibition-Gated Heterogeneous Timescale Networks"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.4.0",
+    "pandas>=2.1.0",
+    "pyarrow>=14.0.0",
+    "networkx>=3.2",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "tqdm>=4.66.0",
+    "pillow>=10.0.0",
+    "medmnist>=3.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["flight*"]

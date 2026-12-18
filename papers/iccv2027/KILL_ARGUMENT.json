@@ -1,0 +1,24 @@
+{
+  "audit_skill": "kill-argument",
+  "verdict": "WARN",
+  "reason_code": "partial_critical_or_repeated_major",
+  "summary": "ICCV2027: Two-thread adversarial attack (c92995eaa37498c6dec5435b79286ac6) and fresh Area-Chair adjudication (45051eb94191229a90823a6473e94195) across 6 atomic attack points found 0 still_unresolved contradictions or deceptive overclaims; all trade-offs (ER-Null vs Rewire_00 hub bottlenecks, FlyVis-DMN static vs temporal trade-off, w/o Dale & Shunting synthetic fitting vs column-sign identifiability, and seed=42 E8 scope) are transparently disclosed and calibrated.",
+  "point_counts": {
+    "total": 6,
+    "still_unresolved": 0
+  },
+  "attacker_agent_id": "c92995eaa37498c6dec5435b79286ac6",
+  "audited_input_hashes": {
+    "main.tex": "sha256:826fcd9ff2195edaf196ea9ae2c08653ae9a657f09e71fbe2c373f481fbb72ab"
+  },
+  "trace_path": "../../.aris/traces/kill-argument/2026-12-18_final/trace.md",
+  "agent_id": "45051eb94191229a90823a6473e94195",
+  "executor_model": "gemini-antigravity-native",
+  "executor_family": "google",
+  "reviewer_model": "gemini-antigravity-native",
+  "reviewer_family": "google",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewer_reasoning": "max",
+  "generated_at": "2026-12-18T17:42:10Z"
+}

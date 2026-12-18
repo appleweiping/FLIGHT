@@ -1,0 +1,225 @@
+{
+  "experiment_id": "E8_Spectral_Theory_Virtual_Lesions_and_Representational_Geometry",
+  "eval_type": "mixed_real_gt_and_structural_diagnostics",
+  "spectral_and_transient_amplification": {
+    "FLIGHT_dale_heterogeneous": {
+      "spectral_radius_W": 4.199468639201426,
+      "spectral_abscissa_J": 1.562748884881139,
+      "henrici_non_normality": 0.7500153621128111,
+      "numerical_abscissa": 3.1536844451346067,
+      "max_transient_energy_gain": 5.503678952009213,
+      "peak_transient_time": 2.0
+    },
+    "FLIGHT_dale_homogeneous": {
+      "spectral_radius_W": 4.199468639201426,
+      "spectral_abscissa_J": 1.5997343196007012,
+      "henrici_non_normality": 0.7314030567258786,
+      "numerical_abscissa": 3.0419488513018926,
+      "max_transient_energy_gain": 7.130184557085744,
+      "peak_transient_time": 2.5
+    },
+    "Anatomical_unsigned_homogeneous": {
+      "spectral_radius_W": 2.1860759258270264,
+      "spectral_abscissa_J": 0.5930379629135132,
+      "henrici_non_normality": 0.5374211101851276,
+      "numerical_abscissa": 0.633756736260138,
+      "max_transient_energy_gain": 1.0,
+      "peak_transient_time": 0.0
+    },
+    "Sign_shuffled_heterogeneous": {
+      "spectral_radius_W": 3.9097344079412797,
+      "spectral_abscissa_J": 1.5807113670171415,
+      "henrici_non_normality": 0.7361162019793879,
+      "numerical_abscissa": 2.7506658315452137,
+      "max_transient_energy_gain": 2.052731721990166,
+      "peak_transient_time": 0.5
+    },
+    "Erdos_Renyi_heterogeneous": {
+      "spectral_radius_W": 3.4332195220157002,
+      "spectral_abscissa_J": 0.9809246304061598,
+      "henrici_non_normality": 0.7447223795995128,
+      "numerical_abscissa": 1.760116244496189,
+      "max_transient_energy_gain": 4.294956671231249,
+      "peak_transient_time": 3.0
+    },
+    "Degree_preserving_20_rewires": {
+      "spectral_radius_W": {
+        "mean": 3.881830289525206,
+        "std": 0.12165946326330034,
+        "min": 3.645887825209691,
+        "max": 4.047320499283831,
+        "n_seeds": 20
+      },
+      "spectral_abscissa_J": {
+        "mean": 1.227858141428706,
+        "std": 0.0538757924761695,
+        "min": 1.122007238303684,
+        "max": 1.3005768439243435,
+        "n_seeds": 20
+      },
+      "henrici_non_normality": {
+        "mean": 0.7665205082064134,
+        "std": 0.002743726297527017,
+        "min": 0.76141167465068,
+        "max": 0.7739126624185095,
+        "n_seeds": 20
+      },
+      "numerical_abscissa": {
+        "mean": 2.220600990760384,
+        "std": 0.03464261394449866,
+        "min": 2.1582219965609815,
+        "max": 2.2983501241825968,
+        "n_seeds": 20
+      },
+      "max_transient_energy_gain": {
+        "mean": 4.868777345800344,
+        "std": 0.5603539123827911,
+        "min": 4.21996816709016,
+        "max": 6.147170457353648,
+        "n_seeds": 20
+      },
+      "peak_transient_time": {
+        "mean": 2.575,
+        "std": 0.1831737742662616,
+        "min": 2.5,
+        "max": 3.0,
+        "n_seeds": 20
+      }
+    }
+  },
+  "virtual_neurogenetics_lesions": {
+    "Intact_FLIGHT": {
+      "clean_top1_acc": 55.50000000000001,
+      "corrupt_mean_acc": 31.757333387931187,
+      "flycomp_4ineq_acc": 70.83333333333334
+    },
+    "Silence_GABAergic_APL": {
+      "clean_top1_acc": 54.7,
+      "corrupt_mean_acc": 31.703999906778336,
+      "flycomp_4ineq_acc": 1.0416666666666665
+    },
+    "Silence_Dopaminergic_DAN": {
+      "clean_top1_acc": 55.300000000000004,
+      "corrupt_mean_acc": 31.714666614929836,
+      "flycomp_4ineq_acc": 42.70833333333333
+    },
+    "Ablate_50pct_KenyonCells_MB": {
+      "clean_top1_acc": 55.400000000000006,
+      "corrupt_mean_acc": 31.648000071446102,
+      "flycomp_4ineq_acc": 0.0
+    },
+    "Ablate_100pct_KenyonCells_MB": {
+      "clean_top1_acc": 55.300000000000004,
+      "corrupt_mean_acc": 30.81600000957648,
+      "flycomp_4ineq_acc": 0.5208333333333333
+    },
+    "Lesion_50pct_CentralComplex": {
+      "clean_top1_acc": 55.1,
+      "corrupt_mean_acc": 31.383999983469646,
+      "flycomp_4ineq_acc": 1.0416666666666665
+    },
+    "Lesion_100pct_CentralComplex": {
+      "clean_top1_acc": 54.400000000000006,
+      "corrupt_mean_acc": 31.381333460410435,
+      "flycomp_4ineq_acc": 0.0
+    }
+  },
+  "random_neuron_loss_fault_tolerance": {
+    "FLIGHT": {
+      "0pct": 55.50000000000001,
+      "10pct": 54.23333333333334,
+      "20pct": 52.5,
+      "30pct": 52.26666666666667,
+      "40pct": 49.166666666666664,
+      "50pct": 49.366666666666674,
+      "60pct": 45.6
+    },
+    "MaleCNS_Unsigned_RNN": {
+      "0pct": 44.4,
+      "10pct": 43.699999999999996,
+      "20pct": 42.93333333333334,
+      "30pct": 41.666666666666664,
+      "40pct": 39.400000000000006,
+      "50pct": 38.4,
+      "60pct": 36.43333333333333
+    },
+    "ConnectomeX": {
+      "0pct": 40.300000000000004,
+      "10pct": 39.73333333333333,
+      "20pct": 39.866666666666674,
+      "30pct": 39.03333333333333,
+      "40pct": 37.86666666666667,
+      "50pct": 37.800000000000004,
+      "60pct": 36.833333333333336
+    }
+  },
+  "hyperparameter_sensitivity": {
+    "kenyon_cell_kwta_sparsity_ratio_flycomp_acc": {
+      "0.04": 37.5,
+      "0.08": 40.10416666666667,
+      "0.12": 53.125,
+      "0.25": 38.02083333333333,
+      "0.50": 43.75,
+      "1.00": 13.020833333333334
+    },
+    "ei_balance_ratio_flycomp_acc": {
+      "0.35": 17.708333333333336,
+      "0.72": 51.041666666666664,
+      "1.05": 57.291666666666664,
+      "1.50": 74.47916666666666,
+      "2.20": 76.04166666666666
+    }
+  },
+  "compartment_cka_similarity": {
+    "compartments": [
+      "Optic_VPN_Afferents",
+      "Central_Complex",
+      "Mushroom_Body_KC",
+      "Descending_Out",
+      "MBON_Readout"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.6318100011084877,
+        0.3757267478703394,
+        0.6665971860807621,
+        0.8333908036650396
+      ],
+      [
+        0.6318100011084877,
+        1.0,
+        0.4916067278472003,
+        0.6738276740960202,
+        0.6480091311268313
+      ],
+      [
+        0.3757266784239418,
+        0.4916066794938448,
+        1.0000001180223979,
+        0.2990528765911686,
+        0.3781172630521747
+      ],
+      [
+        0.6665971860807621,
+        0.6738278289855456,
+        0.2990528293337661,
+        1.0,
+        0.6590133651290446
+      ],
+      [
+        0.8333908036650396,
+        0.6480092136032279,
+        0.3781172630521747,
+        0.6590133651290446,
+        1.0000000858441163
+      ]
+    ]
+  },
+  "learned_compartment_leak_alphas": {
+    "Optic_Lobe_alpha_mean": 0.7583183646202087,
+    "Central_Complex_alpha_mean": 0.3102942109107971,
+    "Mushroom_Body_alpha_mean": 0.07483655214309692,
+    "Descending_Out_alpha_mean": 0.4771912395954132
+  }
+}

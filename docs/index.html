@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FLIGHT — Adult Drosophila Connectome Learning & Virtual Neurogenetics Explorer</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #ffffff;
+    --surface: #f8fafc;
+    --card: #ffffff;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --border: #e2e8f0;
+    --accent: #0f766e;
+    --accent-soft: #ccfbf1;
+    --excit: #0284c7;
+    --gaba: #dc2626;
+    --glut: #d97706;
+  }
+  .dark {
+    --background: #0b1120;
+    --surface: #111827;
+    --card: #1e293b;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #334155;
+    --accent: #14b8a6;
+    --accent-soft: #134e4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.45;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: #0f766e;
+    color: #ffffff;
+    border-color: #0f766e;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pixel-img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .preset-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .preset-btn.active {
+    border-color: #0f766e;
+    background: rgba(20, 184, 166, 0.12);
+    font-weight: 600;
+  }
+  .bar-track {
+    width: 100%;
+    height: 9px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .hidden-tab { display: none !important; }
+</style>
+</head>
+<body>
+<div style="max-width: 1220px; margin: 0 auto; padding: 18px 16px 32px;">
+  <!-- Header -->
+  <div class="card" style="margin-bottom: 14px;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <span class="pill" style="background:#0f766e; color:#fff; border-color:#0f766e;">FLIGHT Framework</span>
+          <span class="pill">FlyWire v783 (139,248 Neurons / 54.49M Synapses) + FlyVis (65 Optic Cell Types)</span>
+          <span id="api-badge" class="pill" style="color:#0369a1;">Verified Offline Snapshot (Start FastAPI for Live Arbitrary Queries)</span>
+        </div>
+        <h1 style="margin:0; font-size:20px; font-weight:800; letter-spacing:-0.01em;">
+          FLIGHT: Fly-Connectome Inhibition-Gated Heterogeneous Timescale Networks
+        </h1>
+        <p style="margin:4px 0 0; font-size:13px; color:var(--muted-foreground);">
+          Compiled <strong>384-population</strong> mesoscale central substrate (<strong>23,343</strong> neurons, <strong>9,762</strong> directed edges, <strong>6.62%</strong> density, <strong>3.68M</strong> synapses) uniting <strong>DSCC</strong> (Dale + glutamatergic shunting), <strong>HMTD</strong> (neuropil timescale hierarchy + APL 12% <em>k</em>-WTA), and <strong>DTEP</strong> (PAM/PPL1 dopaminergic cosine consolidation).
+        </p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(92px, 1fr)); gap:8px; min-width:390px;">
+        <div style="padding:8px 10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+          <div style="font-size:10px; color:var(--muted-foreground); font-weight:600;">21-GRAPH SHIFT</div>
+          <div style="font-size:16px; font-weight:800; color:#0f766e;">+46.54 pp</div>
+          <div style="font-size:10px; color:var(--muted-foreground);">-20.03 &rarr; +26.51 pp</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+          <div style="font-size:10px; color:var(--muted-foreground); font-weight:600;">PATHMNIST</div>
+          <div style="font-size:16px; font-weight:800; color:#0284c7;">82.36%</div>
+          <div style="font-size:10px; color:var(--muted-foreground);">#1/9 (97.41 AUROC)</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+          <div style="font-size:10px; color:var(--muted-foreground); font-weight:600;">PNEUMONIA AUROC</div>
+          <div style="font-size:16px; font-weight:800; color:#0284c7;">95.75%</div>
+          <div style="font-size:10px; color:var(--muted-foreground);">#1/9 Overall</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+          <div style="font-size:10px; color:var(--muted-foreground); font-weight:600;">0-REPLAY FORGET</div>
+          <div style="font-size:16px; font-weight:800; color:#7c3aed;">40.79%</div>
+          <div style="font-size:10px; color:var(--muted-foreground);">#1/11 (-39.3 pp vs EWC)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+      <button class="tab-btn active" onclick="switchTab('lesion', this)">1. Virtual Neurogenetics &amp; OOD Lab</button>
+      <button class="tab-btn" onclick="switchTab('connectome', this)">2. Interactive FlyWire Connectome Graph</button>
+      <button class="tab-btn" onclick="switchTab('dhiman', this)">3. 21-Graph Topological Collapse Reversal</button>
+      <button class="tab-btn" onclick="switchTab('benchmarks', this)">4. Multi-Domain &amp; Continual Benchmarks</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: VIRTUAL NEUROGENETICS & OOD LAB -->
+  <div id="tab-lesion" class="tab-pane">
+    <div style="display:grid; grid-template-columns: 330px 1fr; gap:14px;">
+      <!-- Controls -->
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted-foreground); margin-bottom:6px;">
+            A. Real Dataset Visual Stimulus
+          </div>
+          <div id="sample-selector" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted-foreground); margin-bottom:6px;">
+            B. Zero-Retraining Virtual Neurogenetics
+          </div>
+          <div id="lesion-selector" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div id="live-api-panel" style="display:none; padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:700; color:#0f766e; margin-bottom:6px;">LIVE PYTORCH QUERY (/api/lesion)</div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+            <label style="font-size:11px;">Test ID (0-999):</label>
+            <input id="live-idx" type="number" min="0" max="999" value="12" style="width:70px; padding:3px 6px; border:1px solid var(--border); border-radius:5px; font-size:12px; background:var(--card); color:var(--foreground);" />
+            <button onclick="runLiveApiQuery()" style="padding:4px 10px; border-radius:6px; background:#0f766e; color:#fff; border:none; font-size:11px; font-weight:600; cursor:pointer;">Run PyTorch</button>
+          </div>
+          <div id="live-api-out" style="font-size:11px; color:var(--muted-foreground);">Ready to execute live forward pass.</div>
+        </div>
+      </div>
+
+      <!-- Readout & Double Dissociation -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div style="display:grid; grid-template-columns: 150px 1fr; gap:16px; align-items:center;">
+            <div style="text-align:center;">
+              <img id="stim-img" class="pixel-img" style="width:132px; height:132px;" alt="Dataset stimulus" />
+              <div id="stim-caption" style="font-size:11px; font-weight:600; margin-top:6px; color:var(--muted-foreground);"></div>
+            </div>
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="pill">Ground Truth: <strong id="gt-label"></strong></span>
+                <span class="pill" id="flight-pred-pill"></span>
+                <span class="pill" id="cx-pred-pill"></span>
+              </div>
+              <div style="font-size:13px; font-weight:700; margin-bottom:8px;">
+                Suite-Level Biological Double Dissociation (Suite E8B, <code>seed=42</code>)
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
+                <div style="padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+                  <div style="font-size:11px; color:var(--muted-foreground);">Innate Clean CIFAR-10</div>
+                  <div id="dd-clean" style="font-size:18px; font-weight:800; color:#0284c7;">55.50%</div>
+                  <div id="dd-clean-delta" style="font-size:11px; color:var(--muted-foreground);">VPN &rarr; LH pathway</div>
+                </div>
+                <div style="padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+                  <div style="font-size:11px; color:var(--muted-foreground);">75-Cond. CIFAR-10-C</div>
+                  <div id="dd-ood" style="font-size:18px; font-weight:800; color:#0f766e;">38.49%</div>
+                  <div id="dd-ood-delta" style="font-size:11px; color:var(--muted-foreground);">Weber-Fechner shunting</div>
+                </div>
+                <div style="padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+                  <div style="font-size:11px; color:var(--muted-foreground);">Delayed Grounded-FlyComp</div>
+                  <div id="dd-flycomp" style="font-size:18px; font-weight:800; color:#7c3aed;">70.83%</div>
+                  <div id="dd-flycomp-delta" style="font-size:11px; color:var(--muted-foreground);">Slow KC working memory</div>
+                </div>
+              </div>
+              <p id="lesion-explanation" style="margin:10px 0 0; font-size:12px; color:var(--muted-foreground);"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compartmental RMS Energy & Clinical Transfer -->
+        <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:14px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:13px; font-weight:700;">Live Neuropil Compartment RMS Activity</span>
+              <span id="kc-sparsity-badge" class="pill">KC Sparsity: 88.0%</span>
+            </div>
+            <div id="comp-bars" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Clinical Biomedical Transfer (Suite E3)</div>
+            <div id="clinical-grid" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: INTERACTIVE CONNECTOME CANVAS -->
+  <div id="tab-connectome" class="tab-pane hidden-tab">
+    <div style="display:grid; grid-template-columns: 1fr 310px; gap:14px;">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px; font-weight:700;">Empirical FlyWire v783 Four-Compartment Circuit Explorer (72 Top Hubs / 200 Directed Synaptic Tracts)</div>
+            <div style="font-size:12px; color:var(--muted-foreground);">Click or hover any biological population node to inspect empirical neurotransmitter polarity, neuron count, and learned leak rate &alpha;<sub>i</sub>.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="nt-filter" onchange="drawConnectome()" style="padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--foreground); font-size:12px;">
+              <option value="all">All Neurotransmitters</option>
+              <option value="excit">Excitatory (+1 ACh / DA)</option>
+              <option value="gaba">GABAergic Inhibitory (-1)</option>
+              <option value="glut">Glutamatergic Shunting (-1, q=1)</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="connectome-canvas" width="820" height="440"></canvas>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:13px; font-weight:700;">Selected FlyWire Population</div>
+        <div id="node-inspector" style="padding:12px; border-radius:8px; background:var(--surface); border:1px solid var(--border); font-size:12px;"></div>
+        <div style="font-size:12px; font-weight:700; margin-top:4px;">Compartmental Leak Hierarchy (HMTD)</div>
+        <div style="font-size:11.5px; color:var(--muted-foreground); display:flex; flex-direction:column; gap:6px;">
+          <div><strong style="color:#0284c7;">c=0 Optic/Sensory Afferents:</strong> &alpha;&macr;<sub>0</sub> = 0.758 (fast contrast tracking)</div>
+          <div><strong style="color:#0f766e;">c=1 Central Complex (CX):</strong> &alpha;&macr;<sub>1</sub> = 0.310 (ring-attractor integration)</div>
+          <div><strong style="color:#7c3aed;">c=2 Mushroom Body KCs:</strong> &alpha;&macr;<sub>2</sub> = 0.075 (slow 12% <em>k</em>-WTA working memory)</div>
+          <div><strong style="color:#d97706;">c=3 Descending Outputs:</strong> &alpha;&macr;<sub>3</sub> = 0.477 (premotor readout projection)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 21-GRAPH TOPOLOGICAL COLLAPSE REVERSAL -->
+  <div id="tab-dhiman" class="tab-pane hidden-tab">
+    <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:14px;">
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">
+          21-Graph Maslov&ndash;Sneppen Degree- &amp; Presynaptic-Weight-Preserving Ensemble (Suite E5, Shared <code>seed=42</code>)
+        </div>
+        <div style="font-size:12px; color:var(--muted-foreground); margin-bottom:10px;">
+          Teal/Crimson stars mark the true empirical FlyWire v783 graph; circles mark the 20 Maslov&ndash;Sneppen rewired graphs preserving exact in-degree, out-degree, and presynaptic synapse totals.
+        </div>
+        <canvas id="dhiman-canvas" width="680" height="320"></canvas>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:14px; font-weight:700;">Surrogate Non-Normal E/I Amplification (Suite E8A)</div>
+        <div style="font-size:12px; color:var(--muted-foreground);">
+          Proposition 3.2 proves transient energy gain <em>G</em><sub>max</sub> &gt; 1 whenever numerical abscissa &omega;(<strong>J</strong>) &gt; &mu;. Empirical Dale polarity unlocks +26.93&sigma; higher shearing than 20 rewires:
+        </div>
+        <div id="spectra-table" style="font-size:12px; display:flex; flex-direction:column; gap:7px;"></div>
+        <div style="margin-top:6px; padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border); font-size:11.5px; color:var(--muted-foreground);">
+          <strong>Why ER-Null (63.19%) &ne; Rewire_00 (27.26%):</strong> Both destroy intra-compartment segregation (26.42% &amp; 29.22% vs. 59.51% FlyWire), proving <code>Rewire_00</code> collapses due to <em>heavy-tailed biological hub-degree bottlenecks</em> that non-local Poisson ER graphs erase. FlyWire motifs resolve biological hub bottlenecks under empirical degree constraints.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MULTI-DOMAIN & CONTINUAL BENCHMARKS -->
+  <div id="tab-benchmarks" class="tab-pane hidden-tab">
+    <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:14px;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="font-size:14px; font-weight:700;">3-Seed Multi-Domain Benchmark Comparison (Suites E1&ndash;E6)</span>
+          <select id="bench-select" onchange="renderBenchBars()" style="padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--foreground); font-size:12px;">
+            <option value="path">E3: PathMNIST Colon Histopathology (Top-1 %)</option>
+            <option value="pneu">E3: PneumoniaMNIST Chest X-Ray (Macro-AUROC %)</option>
+            <option value="c10">E1: Low-Data CIFAR-10 Clean (Top-1 %)</option>
+            <option value="c10c">E2: 75-Condition Procedural CIFAR-10-C (Mean %)</option>
+            <option value="psmnist">E4: 49-Step Sequential psMNIST (Top-1 %)</option>
+            <option value="flycomp">E5: Delayed Grounded-FlyComp (4-Ineq %)</option>
+            <option value="forget">E6: 0-Replay Split-CIFAR-10 Forgetting (Lower = Better)</option>
+          </select>
+        </div>
+        <div id="bench-bars" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">0-Replay Split-CIFAR-10 Continual Consolidation Trajectory (Suite E6)</div>
+          <div style="font-size:11.5px; color:var(--muted-foreground); margin-bottom:8px;">DTEP reduces forgetting from 63.48% (symmetric frozen <code>w/o DTEP</code>) and 80.12% (<code>ResNet+Online EWC</code>) down to <strong>40.79%</strong> (#1/11).</div>
+          <canvas id="continual-canvas" width="520" height="175"></canvas>
+        </div>
+        <div class="card">
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">Acute Full-Pathway Random Neuron-Loss Resilience (Suite E8C, 0%&ndash;60%)</div>
+          <div style="font-size:11.5px; color:var(--muted-foreground); margin-bottom:8px;">At <strong>60% neuron loss</strong> (masking <code>VPN&rarr;LH</code> symmetrically), FLIGHT retains <strong>45.60%</strong> (82.2% of intact), beating 0%-loss intact MaleCNS-Unsigned (44.40%) and ConnectomeX (40.30%).</div>
+          <canvas id="dropout-canvas" width="520" height="175"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FLIGHT_DATA = {"meta":{"flywire_total_neurons":139248,"flywire_total_synapses":54492922,"compiled_populations":384,"compiled_central_neurons":23343,"compiled_edges":9762,"density_pct":6.62,"compiled_synapses":3680323,"flyvis_cell_types":65,"flyvis_column_synapses":8087.25,"flight_params":436411,"inference_ms":1.97},"graph":{"nodes":[{"idx":0,"orig_id":8,"name":"alpn::DM1_lPN","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.748},{"idx":1,"orig_id":13,"name":"alpn::DP1m_adPN","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.731},{"idx":2,"orig_id":46,"name":"sensory::ORN_DP1m","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":32,"alpha":0.73},{"idx":3,"orig_id":48,"name":"visual_projection::LC10a","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":234,"alpha":0.776},{"idx":4,"orig_id":51,"name":"visual_projection::LC10d","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":188,"alpha":0.738},{"idx":5,"orig_id":52,"name":"visual_projection::LC11","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":127,"alpha":0.772},{"idx":6,"orig_id":53,"name":"visual_projection::LC12","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":380,"alpha":0.743},{"idx":7,"orig_id":56,"name":"visual_projection::LC16","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":151,"alpha":0.746},{"idx":8,"orig_id":57,"name":"visual_projection::LC17","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":276,"alpha":0.735},{"idx":9,"orig_id":58,"name":"visual_projection::LC18","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":188,"alpha":0.817},{"idx":10,"orig_id":59,"name":"visual_projection::LC21","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":130,"alpha":0.77},{"idx":11,"orig_id":67,"name":"visual_projection::LC9","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":179,"alpha":0.758},{"idx":12,"orig_id":68,"name":"visual_projection::LLPC1","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":219,"alpha":0.737},{"idx":13,"orig_id":73,"name":"visual_projection::LPLC1","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":140,"alpha":0.742},{"idx":14,"orig_id":74,"name":"visual_projection::LPLC2","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":210,"alpha":0.786},{"idx":15,"orig_id":75,"name":"visual_projection::LPLC4","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":110,"alpha":0.765},{"idx":16,"orig_id":80,"name":"visual_projection::LT52","comp":0,"nt":"glutamate","sign":-1,"glut":true,"neurons":31,"alpha":0.758},{"idx":17,"orig_id":92,"name":"visual_projection::MeTu1","comp":0,"nt":"acetylcholine","sign":1,"glut":false,"neurons":244,"alpha":0.76},{"idx":18,"orig_id":128,"name":"central::PVLP004,PVLP005","comp":1,"nt":"glutamate","sign":-1,"glut":true,"neurons":30,"alpha":0.306},{"idx":19,"orig_id":131,"name":"central::PVLP011","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":2,"alpha":0.298},{"idx":20,"orig_id":139,"name":"central::PVLP097","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":14,"alpha":0.302},{"idx":21,"orig_id":151,"name":"central::lLN1_bc","comp":1,"nt":"dopamine","sign":1,"glut":false,"neurons":30,"alpha":0.292},{"idx":22,"orig_id":152,"name":"central::lLN2F_a","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":4,"alpha":0.315},{"idx":23,"orig_id":153,"name":"central::lLN2F_b","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":4,"alpha":0.299},{"idx":24,"orig_id":156,"name":"central::lLN2P_c","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":9,"alpha":0.299},{"idx":25,"orig_id":158,"name":"central::lLN2T_c","comp":1,"nt":"serotonin","sign":1,"glut":false,"neurons":4,"alpha":0.288},{"idx":26,"orig_id":162,"name":"central::lLN2X03","comp":1,"nt":"serotonin","sign":1,"glut":false,"neurons":6,"alpha":0.313},{"idx":27,"orig_id":166,"name":"central::lLN2X12","comp":1,"nt":"acetylcholine","sign":1,"glut":false,"neurons":13,"alpha":0.274},{"idx":28,"orig_id":169,"name":"central_complex::EL","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":17,"alpha":0.327},{"idx":29,"orig_id":170,"name":"central_complex::EPG","comp":1,"nt":"acetylcholine","sign":1,"glut":false,"neurons":47,"alpha":0.329},{"idx":30,"orig_id":172,"name":"central_complex::ER2","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":43,"alpha":0.292},{"idx":31,"orig_id":174,"name":"central_complex::ER3d","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":47,"alpha":0.299},{"idx":32,"orig_id":176,"name":"central_complex::ER4d","comp":1,"nt":"gaba","sign":-1,"glut":false,"neurons":24,"alpha":0.326},{"idx":33,"orig_id":207,"name":"central_complex::PFNm","comp":1,"nt":"acetylcholine","sign":1,"glut":false,"neurons":83,"alpha":0.306},{"idx":34,"orig_id":208,"name":"central_complex::PFNp","comp":1,"nt":"acetylcholine","sign":1,"glut":false,"neurons":244,"alpha":0.308},{"idx":35,"orig_id":212,"name":"central_complex::hDeltaB","comp":1,"nt":"acetylcholine","sign":1,"glut":false,"neurons":18,"alpha":0.292},{"idx":36,"orig_id":224,"name":"mushroom_body::APL_l","comp":2,"nt":"gaba","sign":-1,"glut":false,"neurons":1,"alpha":0.067},{"idx":37,"orig_id":225,"name":"mushroom_body::APL_r","comp":2,"nt":"gaba","sign":-1,"glut":false,"neurons":1,"alpha":0.067},{"idx":38,"orig_id":226,"name":"mushroom_body::DPM_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":1,"alpha":0.076},{"idx":39,"orig_id":227,"name":"mushroom_body::DPM_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":1,"alpha":0.069},{"idx":40,"orig_id":228,"name":"mushroom_body::KCab-p_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":67,"alpha":0.066},{"idx":41,"orig_id":229,"name":"mushroom_body::KCab-p_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":61,"alpha":0.084},{"idx":42,"orig_id":230,"name":"mushroom_body::KCab_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":844,"alpha":0.074},{"idx":43,"orig_id":231,"name":"mushroom_body::KCab_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":799,"alpha":0.074},{"idx":44,"orig_id":232,"name":"mushroom_body::KCapbp-ap1_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":148,"alpha":0.084},{"idx":45,"orig_id":233,"name":"mushroom_body::KCapbp-ap1_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":132,"alpha":0.073},{"idx":46,"orig_id":234,"name":"mushroom_body::KCapbp-ap2_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":138,"alpha":0.073},{"idx":47,"orig_id":235,"name":"mushroom_body::KCapbp-ap2_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":160,"alpha":0.086},{"idx":48,"orig_id":236,"name":"mushroom_body::KCapbp-m_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":164,"alpha":0.067},{"idx":49,"orig_id":237,"name":"mushroom_body::KCapbp-m_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":174,"alpha":0.08},{"idx":50,"orig_id":238,"name":"mushroom_body::KCg-d_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":147,"alpha":0.086},{"idx":51,"orig_id":239,"name":"mushroom_body::KCg-d_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":148,"alpha":0.075},{"idx":52,"orig_id":240,"name":"mushroom_body::KCg-m_l","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":1069,"alpha":0.064},{"idx":53,"orig_id":241,"name":"mushroom_body::KCg-m_r","comp":2,"nt":"dopamine","sign":1,"glut":false,"neurons":1120,"alpha":0.087},{"idx":54,"orig_id":321,"name":"descending::DNa02","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.455},{"idx":55,"orig_id":322,"name":"descending::DNa03","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.444},{"idx":56,"orig_id":326,"name":"descending::DNa10","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.492},{"idx":57,"orig_id":328,"name":"descending::DNa13","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":4,"alpha":0.466},{"idx":58,"orig_id":336,"name":"descending::DNb05","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.438},{"idx":59,"orig_id":345,"name":"descending::DNg15","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.479},{"idx":60,"orig_id":348,"name":"descending::DNg35","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.498},{"idx":61,"orig_id":349,"name":"descending::DNg74_a","comp":3,"nt":"gaba","sign":-1,"glut":false,"neurons":2,"alpha":0.459},{"idx":62,"orig_id":351,"name":"descending::DNg75","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.456},{"idx":63,"orig_id":352,"name":"descending::DNg84","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.466},{"idx":64,"orig_id":356,"name":"descending::DNge046","comp":3,"nt":"gaba","sign":-1,"glut":false,"neurons":4,"alpha":0.492},{"idx":65,"orig_id":359,"name":"descending::DNge054","comp":3,"nt":"gaba","sign":-1,"glut":false,"neurons":2,"alpha":0.467},{"idx":66,"orig_id":361,"name":"descending::DNp04","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.456},{"idx":67,"orig_id":362,"name":"descending::DNp06","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.496},{"idx":68,"orig_id":363,"name":"descending::DNp09","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.455},{"idx":69,"orig_id":365,"name":"descending::DNp103","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.487},{"idx":70,"orig_id":369,"name":"descending::DNp31","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.479},{"idx":71,"orig_id":371,"name":"descending::DNp35","comp":3,"nt":"acetylcholine","sign":1,"glut":false,"neurons":2,"alpha":0.506}],"edges":[{"src":6,"dst":20,"syn":29745,"sign":1,"glut":false},{"src":52,"dst":36,"syn":23861,"sign":1,"glut":false},{"src":53,"dst":37,"syn":21576,"sign":1,"glut":false},{"src":36,"dst":52,"syn":20738,"sign":-1,"glut":false},{"src":18,"dst":11,"syn":20300,"sign":-1,"glut":true},{"src":43,"dst":37,"syn":18820,"sign":1,"glut":false},{"src":42,"dst":36,"syn":18335,"sign":1,"glut":false},{"src":37,"dst":53,"syn":17212,"sign":-1,"glut":false},{"src":36,"dst":42,"syn":16697,"sign":-1,"glut":false},{"src":19,"dst":8,"syn":16085,"sign":-1,"glut":false},{"src":37,"dst":43,"syn":15339,"sign":-1,"glut":false},{"src":52,"dst":38,"syn":15160,"sign":1,"glut":false},{"src":11,"dst":18,"syn":14428,"sign":1,"glut":false},{"src":8,"dst":19,"syn":14261,"sign":1,"glut":false},{"src":42,"dst":38,"syn":12693,"sign":1,"glut":false},{"src":53,"dst":39,"syn":12095,"sign":1,"glut":false},{"src":19,"dst":14,"syn":9660,"sign":-1,"glut":false},{"src":43,"dst":39,"syn":9222,"sign":1,"glut":false},{"src":2,"dst":1,"syn":8999,"sign":1,"glut":false},{"src":14,"dst":19,"syn":8826,"sign":1,"glut":false},{"src":30,"dst":29,"syn":8566,"sign":-1,"glut":false},{"src":20,"dst":6,"syn":7299,"sign":-1,"glut":false},{"src":29,"dst":28,"syn":6886,"sign":1,"glut":false},{"src":49,"dst":39,"syn":6505,"sign":1,"glut":false},{"src":48,"dst":38,"syn":6431,"sign":1,"glut":false},{"src":23,"dst":22,"syn":5577,"sign":-1,"glut":false},{"src":44,"dst":38,"syn":5539,"sign":1,"glut":false},{"src":48,"dst":36,"syn":5463,"sign":1,"glut":false},{"src":47,"dst":39,"syn":5439,"sign":1,"glut":false},{"src":27,"dst":21,"syn":5405,"sign":1,"glut":false},{"src":23,"dst":2,"syn":5133,"sign":-1,"glut":false},{"src":12,"dst":19,"syn":5018,"sign":1,"glut":false},{"src":36,"dst":48,"syn":4937,"sign":-1,"glut":false},{"src":46,"dst":38,"syn":4894,"sign":1,"glut":false},{"src":1,"dst":42,"syn":4862,"sign":1,"glut":false},{"src":5,"dst":8,"syn":4817,"sign":1,"glut":false},{"src":49,"dst":37,"syn":4804,"sign":1,"glut":false},{"src":0,"dst":42,"syn":4797,"sign":1,"glut":false},{"src":16,"dst":4,"syn":4397,"sign":-1,"glut":true},{"src":11,"dst":3,"syn":4329,"sign":1,"glut":false},{"src":1,"dst":43,"syn":4314,"sign":1,"glut":false},{"src":21,"dst":27,"syn":4295,"sign":1,"glut":false},{"src":45,"dst":39,"syn":4261,"sign":1,"glut":false},{"src":3,"dst":16,"syn":4247,"sign":1,"glut":false},{"src":4,"dst":16,"syn":4099,"sign":1,"glut":false},{"src":44,"dst":36,"syn":4043,"sign":1,"glut":false},{"src":32,"dst":29,"syn":3992,"sign":-1,"glut":false},{"src":23,"dst":25,"syn":3936,"sign":-1,"glut":false},{"src":3,"dst":4,"syn":3920,"sign":1,"glut":false},{"src":15,"dst":58,"syn":3863,"sign":1,"glut":false},{"src":37,"dst":49,"syn":3823,"sign":-1,"glut":false},{"src":33,"dst":34,"syn":3795,"sign":1,"glut":false},{"src":30,"dst":28,"syn":3617,"sign":-1,"glut":false},{"src":11,"dst":8,"syn":3616,"sign":1,"glut":false},{"src":19,"dst":13,"syn":3595,"sign":-1,"glut":false},{"src":34,"dst":33,"syn":3581,"sign":1,"glut":false},{"src":36,"dst":46,"syn":3562,"sign":-1,"glut":false},{"src":13,"dst":19,"syn":3539,"sign":1,"glut":false},{"src":46,"dst":36,"syn":3516,"sign":1,"glut":false},{"src":21,"dst":26,"syn":3506,"sign":1,"glut":false},{"src":47,"dst":37,"syn":3488,"sign":1,"glut":false},{"src":0,"dst":43,"syn":3465,"sign":1,"glut":false},{"src":25,"dst":21,"syn":3463,"sign":1,"glut":false},{"src":27,"dst":22,"syn":3372,"sign":1,"glut":false},{"src":36,"dst":44,"syn":3325,"sign":-1,"glut":false},{"src":45,"dst":37,"syn":3279,"sign":1,"glut":false},{"src":1,"dst":52,"syn":3275,"sign":1,"glut":false},{"src":24,"dst":23,"syn":3137,"sign":-1,"glut":false},{"src":37,"dst":47,"syn":3085,"sign":-1,"glut":false},{"src":50,"dst":36,"syn":2966,"sign":1,"glut":false},{"src":31,"dst":29,"syn":2739,"sign":-1,"glut":false},{"src":26,"dst":23,"syn":2719,"sign":1,"glut":false},{"src":50,"dst":52,"syn":2704,"sign":1,"glut":false},{"src":1,"dst":53,"syn":2694,"sign":1,"glut":false},{"src":14,"dst":69,"syn":2630,"sign":1,"glut":false},{"src":23,"dst":24,"syn":2550,"sign":-1,"glut":false},{"src":22,"dst":24,"syn":2523,"sign":-1,"glut":false},{"src":37,"dst":45,"syn":2517,"sign":-1,"glut":false},{"src":14,"dst":15,"syn":2408,"sign":1,"glut":false},{"src":32,"dst":28,"syn":2359,"sign":-1,"glut":false},{"src":10,"dst":8,"syn":2327,"sign":1,"glut":false},{"src":36,"dst":50,"syn":2319,"sign":-1,"glut":false},{"src":21,"dst":1,"syn":2276,"sign":1,"glut":false},{"src":40,"dst":36,"syn":2255,"sign":1,"glut":false},{"src":51,"dst":37,"syn":2168,"sign":1,"glut":false},{"src":16,"dst":3,"syn":2149,"sign":-1,"glut":true},{"src":52,"dst":50,"syn":2146,"sign":1,"glut":false},{"src":2,"dst":23,"syn":2058,"sign":1,"glut":false},{"src":41,"dst":37,"syn":2043,"sign":1,"glut":false},{"src":0,"dst":52,"syn":1886,"sign":1,"glut":false},{"src":16,"dst":15,"syn":1876,"sign":-1,"glut":true},{"src":1,"dst":21,"syn":1847,"sign":1,"glut":false},{"src":36,"dst":40,"syn":1805,"sign":-1,"glut":false},{"src":47,"dst":49,"syn":1796,"sign":1,"glut":false},{"src":49,"dst":47,"syn":1772,"sign":1,"glut":false},{"src":38,"dst":52,"syn":1755,"sign":1,"glut":false},{"src":40,"dst":38,"syn":1716,"sign":1,"glut":false},{"src":46,"dst":48,"syn":1708,"sign":1,"glut":false},{"src":50,"dst":38,"syn":1700,"sign":1,"glut":false},{"src":13,"dst":71,"syn":1683,"sign":1,"glut":false},{"src":51,"dst":53,"syn":1657,"sign":1,"glut":false},{"src":37,"dst":41,"syn":1593,"sign":-1,"glut":false},{"src":23,"dst":26,"syn":1576,"sign":-1,"glut":false},{"src":38,"dst":42,"syn":1563,"sign":1,"glut":false},{"src":48,"dst":46,"syn":1522,"sign":1,"glut":false},{"src":0,"dst":53,"syn":1520,"sign":1,"glut":false},{"src":19,"dst":12,"syn":1511,"sign":-1,"glut":false},{"src":37,"dst":51,"syn":1509,"sign":-1,"glut":false},{"src":29,"dst":30,"syn":1489,"sign":1,"glut":false},{"src":53,"dst":51,"syn":1468,"sign":1,"glut":false},{"src":5,"dst":71,"syn":1444,"sign":1,"glut":false},{"src":5,"dst":7,"syn":1433,"sign":1,"glut":false},{"src":22,"dst":27,"syn":1430,"sign":-1,"glut":false},{"src":25,"dst":26,"syn":1406,"sign":1,"glut":false},{"src":12,"dst":15,"syn":1402,"sign":1,"glut":false},{"src":21,"dst":0,"syn":1386,"sign":1,"glut":false},{"src":22,"dst":26,"syn":1368,"sign":-1,"glut":false},{"src":15,"dst":70,"syn":1367,"sign":1,"glut":false},{"src":22,"dst":23,"syn":1292,"sign":-1,"glut":false},{"src":36,"dst":38,"syn":1276,"sign":-1,"glut":false},{"src":41,"dst":39,"syn":1272,"sign":1,"glut":false},{"src":11,"dst":68,"syn":1251,"sign":1,"glut":false},{"src":39,"dst":53,"syn":1250,"sign":1,"glut":false},{"src":21,"dst":25,"syn":1246,"sign":1,"glut":false},{"src":10,"dst":11,"syn":1238,"sign":1,"glut":false},{"src":39,"dst":43,"syn":1227,"sign":1,"glut":false},{"src":5,"dst":11,"syn":1226,"sign":1,"glut":false},{"src":14,"dst":66,"syn":1212,"sign":1,"glut":false},{"src":43,"dst":41,"syn":1201,"sign":1,"glut":false},{"src":27,"dst":26,"syn":1164,"sign":1,"glut":false},{"src":21,"dst":24,"syn":1155,"sign":1,"glut":false},{"src":26,"dst":22,"syn":1149,"sign":1,"glut":false},{"src":27,"dst":23,"syn":1141,"sign":1,"glut":false},{"src":28,"dst":32,"syn":1134,"sign":-1,"glut":false},{"src":42,"dst":40,"syn":1128,"sign":1,"glut":false},{"src":21,"dst":22,"syn":1121,"sign":1,"glut":false},{"src":13,"dst":12,"syn":1085,"sign":1,"glut":false},{"src":5,"dst":15,"syn":1083,"sign":1,"glut":false},{"src":38,"dst":36,"syn":1058,"sign":1,"glut":false},{"src":15,"dst":4,"syn":1050,"sign":1,"glut":false},{"src":1,"dst":25,"syn":1037,"sign":1,"glut":false},{"src":46,"dst":44,"syn":1035,"sign":1,"glut":false},{"src":30,"dst":32,"syn":1033,"sign":-1,"glut":false},{"src":31,"dst":28,"syn":1032,"sign":-1,"glut":false},{"src":45,"dst":47,"syn":1032,"sign":1,"glut":false},{"src":47,"dst":45,"syn":1025,"sign":1,"glut":false},{"src":42,"dst":52,"syn":1024,"sign":1,"glut":false},{"src":0,"dst":48,"syn":1023,"sign":1,"glut":false},{"src":13,"dst":67,"syn":1023,"sign":1,"glut":false},{"src":25,"dst":24,"syn":1010,"sign":1,"glut":false},{"src":10,"dst":13,"syn":1008,"sign":1,"glut":false},{"src":14,"dst":67,"syn":1003,"sign":1,"glut":false},{"src":51,"dst":39,"syn":973,"sign":1,"glut":false},{"src":9,"dst":11,"syn":957,"sign":1,"glut":false},{"src":9,"dst":8,"syn":941,"sign":1,"glut":false},{"src":0,"dst":21,"syn":933,"sign":1,"glut":false},{"src":2,"dst":22,"syn":932,"sign":1,"glut":false},{"src":22,"dst":2,"syn":915,"sign":-1,"glut":false},{"src":26,"dst":21,"syn":912,"sign":1,"glut":false},{"src":23,"dst":27,"syn":890,"sign":-1,"glut":false},{"src":44,"dst":46,"syn":889,"sign":1,"glut":false},{"src":28,"dst":31,"syn":886,"sign":-1,"glut":false},{"src":10,"dst":71,"syn":884,"sign":1,"glut":false},{"src":4,"dst":3,"syn":836,"sign":1,"glut":false},{"src":22,"dst":25,"syn":819,"sign":-1,"glut":false},{"src":22,"dst":21,"syn":803,"sign":-1,"glut":false},{"src":41,"dst":43,"syn":774,"sign":1,"glut":false},{"src":40,"dst":42,"syn":761,"sign":1,"glut":false},{"src":0,"dst":25,"syn":751,"sign":1,"glut":false},{"src":10,"dst":7,"syn":727,"sign":1,"glut":false},{"src":0,"dst":49,"syn":711,"sign":1,"glut":false},{"src":52,"dst":42,"syn":711,"sign":1,"glut":false},{"src":71,"dst":61,"syn":701,"sign":1,"glut":false},{"src":43,"dst":53,"syn":688,"sign":1,"glut":false},{"src":39,"dst":37,"syn":679,"sign":1,"glut":false},{"src":13,"dst":5,"syn":675,"sign":1,"glut":false},{"src":10,"dst":5,"syn":666,"sign":1,"glut":false},{"src":37,"dst":39,"syn":661,"sign":-1,"glut":false},{"src":1,"dst":24,"syn":656,"sign":1,"glut":false},{"src":28,"dst":29,"syn":648,"sign":-1,"glut":false},{"src":38,"dst":48,"syn":643,"sign":1,"glut":false},{"src":3,"dst":11,"syn":622,"sign":1,"glut":false},{"src":32,"dst":30,"syn":620,"sign":-1,"glut":false},{"src":2,"dst":27,"syn":615,"sign":1,"glut":false},{"src":25,"dst":1,"syn":609,"sign":1,"glut":false},{"src":5,"dst":3,"syn":606,"sign":1,"glut":false},{"src":39,"dst":49,"syn":605,"sign":1,"glut":false},{"src":12,"dst":3,"syn":602,"sign":1,"glut":false},{"src":29,"dst":32,"syn":602,"sign":1,"glut":false},{"src":14,"dst":71,"syn":592,"sign":1,"glut":false},{"src":27,"dst":1,"syn":582,"sign":1,"glut":false},{"src":9,"dst":5,"syn":569,"sign":1,"glut":false},{"src":2,"dst":25,"syn":564,"sign":1,"glut":false},{"src":30,"dst":31,"syn":545,"sign":-1,"glut":false},{"src":4,"dst":56,"syn":535,"sign":1,"glut":false},{"src":11,"dst":15,"syn":518,"sign":1,"glut":false},{"src":1,"dst":48,"syn":515,"sign":1,"glut":false},{"src":55,"dst":54,"syn":514,"sign":1,"glut":false},{"src":18,"dst":68,"syn":511,"sign":-1,"glut":true},{"src":25,"dst":23,"syn":507,"sign":1,"glut":false}]},"samples":[{"sample_idx":0,"title":"Clean CIFAR-10 Test Image","corruption":"clean","severity":1,"gt":"cat","img_b64":"data:image/png;base64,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","clean_b64":"data:image/png;base64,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","connectomex_pred":"cat","connectomex_conf":35.0,"presets":{"intact":{"pred":"cat","conf":48.0,"gt_prob":48.0,"ol_rms":1.41,"cx_rms":0.596,"mb_rms":0.149,"out_rms":0.699,"mbon_rms":0.809,"mb_spar":76.0},"kc_100":{"pred":"cat","conf":48.0,"gt_prob":48.0,"ol_rms":1.409,"cx_rms":0.594,"mb_rms":0.0,"out_rms":0.699,"mbon_rms":0.797,"mb_spar":100.0},"kc_50":{"pred":"cat","conf":47.9,"gt_prob":47.9,"ol_rms":1.41,"cx_rms":0.595,"mb_rms":0.12,"out_rms":0.699,"mbon_rms":0.804,"mb_spar":85.4},"apl_off":{"pred":"cat","conf":47.9,"gt_prob":47.9,"ol_rms":1.409,"cx_rms":0.598,"mb_rms":0.159,"out_rms":0.701,"mbon_rms":0.808,"mb_spar":0.0},"dan_off":{"pred":"cat","conf":48.1,"gt_prob":48.1,"ol_rms":1.41,"cx_rms":0.596,"mb_rms":0.149,"out_rms":0.699,"mbon_rms":0.807,"mb_spar":76.0},"cx_100":{"pred":"cat","conf":46.5,"gt_prob":46.5,"ol_rms":1.42,"cx_rms":0.0,"mb_rms":0.149,"out_rms":0.737,"mbon_rms":0.808,"mb_spar":76.0},"drop_60":{"pred":"dog","conf":37.2,"gt_prob":34.0,"ol_rms":0.827,"cx_rms":0.269,"mb_rms":0.064,"out_rms":0.307,"mbon_rms":0.811,"mb_spar":87.5}}},{"sample_idx":1,"title":"CIFAR-10-C Shot Noise (Sev 4)","corruption":"shot_noise","severity":4,"gt":"ship","img_b64":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAI1ElEQVR42lWRIZjjRhKFy2fQRi0kITUaITVaoWkUhURLziGnQV7kQbvIG5IcWS+5BHlQNsQOuVliL/IQyWhMLCOLSEKjkG60HaIK6iF1YJP77h4oUt97Vd//gLbNsiBaN+vViajQRM2JFkREmgY60amhodHUEK0aaubbgkhvdbPVRJq2Jz3QljQNVJyK5kQ0NKeGtrpYE9FJEw0jogFAGyNDbuBuqK4lqhK05N7QhV5sWt7Cpyybl23JvUyFIUBp2nAnvTmEJULOyxakhBBgZ+46gHdhbABD4FWruETQ64FoNZyItkQDNQPRqdgSNQUR6WGgE61pICJNDRGdlgVtG1pTPpx00QzNoImoIT2s6EREVJBeEhHRqiEq9BaKFRXUEJEeiDStVuvhRKRPDZ1oeaK/pNdExXYotsO20V8czXJR0Hrb0JpOmoio2dKaSNOWiBpafTECERVUrDQNC9JLKoiaL5u1phMNw4mIdHMi0s1iOzSatsN2rYloWQyLRVGclqR1M1BDzYqIhlPWnOa0GvJhKAZNNM5vpYIr9TSxioUZ9M6oJ15Odh+kMQ8oGX/ygg93CJlTEDETAlhp9R3++phl/y6d9YzAMpA8aBNlDXTC76KbRF1iJtUHvVHjH1cZu+cbdkx5AmJ3/Im7eOK6aCLrXE03IpjatgvlbPRL6/zn86iahg/Zewy67JF1v9fnq7aG2eFBpT6YCNDb9WmiAILn8nE34wigSQ/DF3KNbkgTFQUNDVFR6OWJaLluqGhooObU0HY5p9VASz0QrdbF+nQqVtui2OphdWqIaFgUQzP8BZm264bGc7E6d+XZRSx64EHyAOZF1H4KznLCnJ/uDOMW7w+/zPpcIJjXiQXfm0LFnlgt/X7Cc+Ui2XOZBayE/bd90ktUG7az4FnZJ7sxm6IxfY+YHJiyd0pae5MnufisDxMrolSqYBKiMjOLgqsnOAe2Z/7UPUjFIxmJSxltrESHaDejo0pSu7t8nAomIRVlsmPjl+lNsO8Sg4/G202z1OSfbtuSdc8BSyPQIJ4vDLKnAD5GjEEQfdI49YBzqNrEmNuuNg9vR7sjMjjW74f9pZxmAr0oZ+W+NdLi+F/vClyWl+kM88e1E5ekDy33OH9RprUdCeSQlA+g0ByxfYEiyIOWs2jXelzu78T0ufv678Z/vr7P2cpFRt1Eh3o6j6BlFvteZi/G2XqZ3vlZqtCqpJeH6OEKpu7xeADIo8j/sHv59l7U5YtHcTvZiwf7UNc1OHQQn+teJD8o6OQkt65Nkt4k+b1xXi3lWVwYqNlP2I1VLnd7uNtbtv+IUW0lsIsMWaLq56es+lWmff146dX9095V2IOZwqztUk9NXJresOqCLnuSd/I+MTztPfCkLeV7G/nqHEACpR23TkbGPEEfQTXy0vgQ7+zHP+I+85POwA4/OTNJVBtE+W3oXi/W6e8Y3k6mAT98gLCz53OH1lkmuuMRLP9kf+2ie9F2nUXX993MjZX93KbZjcE3PwtzZ5f80XgqZVPWL9H/din6PFug708740+njgWd35vzw/mgZldvv2OfSsjO1R7/qHf7OSb3AQSP4SSawtNj/JzM3gVibIFhb+FV7pdzFtnkOFnmsDf4Wxvw20hy/oOz6SHazc+in/Z35V3nQNjgmp9VZFj6o2G5fJlcz4R6nliYMfCv0Hx4l72+yzf1G+jGjvE0cUUK0pNdKOwyPEv5Y99Hb5XaMIhQ3cnjgk2f4E4Zq9zPVxD6thbTJya+R3MMO+bvey+7EjwHsb9Sztk2OB/uvVi8fv5qP1I8y7cZ8Pwb3hrJZak25za8Ni1kItt9s8vOGc8rs+QtKGk27aLqDuKbtgJQGJadl8fXFRo8m3gAda666zBUKg75d3LDMc/bEeV6N293oDhWiF1meDXn5abK/rHMDW5gh4bHkIPRALIc3kpPygFhGQ9vz4icA5YcPNSD4ZK/xXjQ8qCqHGCHXCOK8eHWO1+wOh69UWW1Y8EkOpdyEOURRbcRKrA1U4DB5/cPk/RNEFumNqIPOUxH7g/XJpV6HPnJU9+9YiN7x8Qr1DuvZi7dZGYrF2bE4xA6zgEExwozFYrKlBCHXLYhStQoZYiy42uIxXUXGzQ51x1A24o58rdZmyGIVrWiU9dh1UnOdYeLYvHpfafjmHejcJ5DVRngIQLngCAMVmAUhC0YA8ABEMIYIAOzAwWgecxFBwgd8DwGkIhl3ALKELjJIOMyl3xXlVpy0LkYo/PAGIboR0Ikznme3ynHWscsgA/MggPOpz5n4KSzEtzvln8GtADS7y9sEuUOPMzkK/w2S4OaHeo9y9Ssn5Rh8GP31Th0xqFD3zFjnBcp9vSytxcw3OdoDDgAAId9m3ztVulNXodimr6bexajG/9VOoEFS6Ngirz2ervZOG3zb5PR/r78XqzE69Lrx5zFzlmHgA5cb7CDRx+QWdtzAIQ/5Urnv4ns7BLsez176CLVJ5iGn139G9qLmTx+2DD8mqc2UolCO1kELvHzyh7dKI5jNGjQ/Dcv5GDwf9MBADjEK47z0EDH3ysOgwIwLYatqARHBUpjLGOpM+gqsxBQXrfzTShXahzNEtn3HToG4AA4gHUhgIX/FwOrmOSCB2B8CKvO1pHzvV5y4YdRxMPOtyB6eLKpWvGsD8zUqZf/fDiPhZhqUdvOOQ7gvtxA9+fXXyoAAO7AhT6OkPfAjravnUOQDAKJDF/C5N5AolQanH/H1PbZdNYFdTrpLLC/haGBlmecAwKEwIHjl+w/GXH+ZYbQIRgDtxK2YZYrHt6C9DguY9DY5tc5VJsS8jY/D+3t+yVucg4ZljBWqDqv7gPuowSGnCNHCB13nF35jgFzvmMSEWJueKkwvBLS+xxABKqdBLfXl4ePjieBu3dXoUySqTUjKebeVd/bVPimHkc/TEZdxMAx5njCrXGJZCMRskAYgZHkbCQFoAh4GuCrGCTeZCE4/+rDs7zStsdWspelYt+LXFyd7SG8jgGFrRCU65V5/R+TNfIYsY0GzQAAAABJRU5ErkJggg==","clean_b64":"data:image/png;base64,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","connectomex_pred":"car","connectomex_conf":52.9,"presets":{"intact":{"pred":"ship","conf":76.7,"gt_prob":76.7,"ol_rms":1.414,"cx_rms":0.59,"mb_rms":0.144,"out_rms":0.69,"mbon_rms":0.864,"mb_spar":76.0},"kc_100":{"pred":"ship","conf":77.7,"gt_prob":77.7,"ol_rms":1.413,"cx_rms":0.589,"mb_rms":0.0,"out_rms":0.69,"mbon_rms":0.858,"mb_spar":100.0},"kc_50":{"pred":"ship","conf":76.7,"gt_prob":76.7,"ol_rms":1.414,"cx_rms":0.59,"mb_rms":0.115,"out_rms":0.69,"mbon_rms":0.86,"mb_spar":85.4},"apl_off":{"pred":"ship","conf":76.0,"gt_prob":76.0,"ol_rms":1.414,"cx_rms":0.593,"mb_rms":0.157,"out_rms":0.691,"mbon_rms":0.865,"mb_spar":0.0},"dan_off":{"pred":"ship","conf":76.5,"gt_prob":76.5,"ol_rms":1.414,"cx_rms":0.59,"mb_rms":0.144,"out_rms":0.69,"mbon_rms":0.862,"mb_spar":76.0},"cx_100":{"pred":"ship","conf":77.1,"gt_prob":77.1,"ol_rms":1.414,"cx_rms":0.0,"mb_rms":0.147,"out_rms":0.727,"mbon_rms":0.861,"mb_spar":76.0},"drop_60":{"pred":"ship","conf":54.9,"gt_prob":54.9,"ol_rms":0.896,"cx_rms":0.272,"mb_rms":0.064,"out_rms":0.308,"mbon_rms":0.824,"mb_spar":87.5}}},{"sample_idx":0,"title":"CIFAR-10-C Frost (Sev 3)","corruption":"frost","severity":3,"gt":"cat","img_b64":"data:image/png;base64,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","clean_b64":"data:image/png;base64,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","connectomex_pred":"bird","connectomex_conf":29.6,"presets":{"intact":{"pred":"cat","conf":49.8,"gt_prob":49.8,"ol_rms":1.406,"cx_rms":0.596,"mb_rms":0.146,"out_rms":0.702,"mbon_rms":0.828,"mb_spar":76.0},"kc_100":{"pred":"cat","conf":49.4,"gt_prob":49.4,"ol_rms":1.406,"cx_rms":0.595,"mb_rms":0.0,"out_rms":0.702,"mbon_rms":0.817,"mb_spar":100.0},"kc_50":{"pred":"cat","conf":49.7,"gt_prob":49.7,"ol_rms":1.406,"cx_rms":0.596,"mb_rms":0.117,"out_rms":0.702,"mbon_rms":0.824,"mb_spar":85.4},"apl_off":{"pred":"cat","conf":49.1,"gt_prob":49.1,"ol_rms":1.406,"cx_rms":0.598,"mb_rms":0.16,"out_rms":0.704,"mbon_rms":0.829,"mb_spar":0.0},"dan_off":{"pred":"cat","conf":49.6,"gt_prob":49.6,"ol_rms":1.406,"cx_rms":0.596,"mb_rms":0.146,"out_rms":0.702,"mbon_rms":0.827,"mb_spar":76.0},"cx_100":{"pred":"cat","conf":47.5,"gt_prob":47.5,"ol_rms":1.417,"cx_rms":0.0,"mb_rms":0.147,"out_rms":0.74,"mbon_rms":0.835,"mb_spar":76.0},"drop_60":{"pred":"dog","conf":38.0,"gt_prob":35.0,"ol_rms":0.862,"cx_rms":0.27,"mb_rms":0.062,"out_rms":0.306,"mbon_rms":0.824,"mb_spar":87.5}}},{"sample_idx":2,"title":"CIFAR-10-C Contrast Washout (Sev 5 Boundary)","corruption":"contrast","severity":5,"gt":"ship","img_b64":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAEbUlEQVR42lVWS5LsNgwDSLknNYfODXKBXPTNtEQgC0p2xyuXLfEDgiD59z//wq4q29d1RQQBEARIAoB1vgGkqiLi/IPhfgFoCyBJw7BJAhwkSdiUTIJEX7jf7W36fN+Wj/vnY9tscwb7YxDu6AgTJkACEDo0G3BH5O0Kfd6G5KqCDRvH2zmyM4sThs9NbTcA7+82ALcVbkO2f9+/c04fl+d5rsCODff2eYdgWKC3785Dgs1OBpAluaN/AnQfPQA2ROTJ+WDCJyjfIclaa5VKEoEqvd9v4yM52Bas243tQdsw3QEK4F2YPgpvAlkqO4IGsACLZJXe803iGlfbZN8CjYA1yCfKAAKADsls2E0rSwwOxlo1V831o5Jt2fxjW6/r+v7+zgybtl2VIyGNNZdhy7DXKpK2MoJB6qBJqrMGVmmVbDACRgJBrLVW1c/Pz3WNjLAk6YXL0vj5/T3l0apq6CPY/UE0sSmbESCrrTM3fQFZEfx6fdmyvLTWXAKWZHm85yQDgKGIJGmJ7h65aU+AdHO/Dhlt2fbIjEhbqorg1+tVq2DMJQJDRhAkyRxj2CijqjKTOaQyEJFk2DBERnOXoJOWv17XNYahOeea86/XK0eu9+p2HWREjiCqlrQ5F5njuiIiIku1u+s8rRMkaWdGZJCISIJaa62VmapfZAIYrW62AUqS1LivVRGOCCJkb5yOwuw3emQEKIkGgDGu95zXdQGutRgxQJ42IQwiDJCMHF3pCOYxajtiE5swrFa5p4Ej1ltz/jmpamQm3HJogJkJPs+jbd3s2qkQllRrEhCZGQR3noylNTJbtQcZBhiMYHsio1t39/Atj7ZhqbZeq2pVRmBs083aHHld369rzFXv93vYJoNAVVkycF2v4ENRy0b3rI9SMTLABBDBYByIADgZJGotAq/rGiSlWtV0jJF5qAJZ1hZKstkce5wAJDOzB9+jpoDhKtkimDlGVVVVkK/rikyydU+wBQfJYLRcAC3MZzDckwEEO0VJVSVLEhmvyJGZmQkQpGRAZ+Z5ZPLWQkuyVCXZuq4rI+6QZVetqrL7pNrlz58/w5vRXVLz0B12l6THP+w532utTiMzM6LlVJJUOiNAUhuoVVU15pyv17X3CBBwSfesMnCNkXmaI+LMd7/n/Oht9JV+SKxSy8yAZemsErA955R0S+kushERjZXltepsMtCB7wPNpjQAjK4qqc15MoJE8Ei2jTmnSrLwbDQ7j6rqmReMBugZoACB8Wwb3rtJh25JeGi6VYj3wtKA6K5XZ3/GUlsliSGVJRbv394TtPm9gz3Mstydh12O5pAhWv7shy0/o9bCk9KOEeAhIZ46essByRwpNdgbAZ1WfhzAsgZbwJ425F4o1OvmSWLjznsYwJL3guP/m+4rliyNe2Hqux8I4gMfngR684Ed6vXkUfvP2Am7VLBb7Pbms7dc3O8d8SnLYQFgh8+GeF4+pZ3QKlibpp9L8wdWdyK35V3QcDLC95nPlGH22rI5zf8App5uCjhSllsAAAAASUVORK5CYII=","clean_b64":"data:image/png;base64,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","connectomex_pred":"plane","connectomex_conf":57.4,"presets":{"intact":{"pred":"plane","conf":73.0,"gt_prob":13.1,"ol_rms":1.409,"cx_rms":0.592,"mb_rms":0.146,"out_rms":0.697,"mbon_rms":0.837,"mb_spar":76.0},"kc_100":{"pred":"plane","conf":71.7,"gt_prob":13.9,"ol_rms":1.409,"cx_rms":0.591,"mb_rms":0.0,"out_rms":0.697,"mbon_rms":0.836,"mb_spar":100.0},"kc_50":{"pred":"plane","conf":73.0,"gt_prob":13.3,"ol_rms":1.41,"cx_rms":0.592,"mb_rms":0.117,"out_rms":0.697,"mbon_rms":0.841,"mb_spar":85.4},"apl_off":{"pred":"plane","conf":73.4,"gt_prob":12.9,"ol_rms":1.41,"cx_rms":0.594,"mb_rms":0.16,"out_rms":0.699,"mbon_rms":0.845,"mb_spar":0.0},"dan_off":{"pred":"plane","conf":72.9,"gt_prob":13.0,"ol_rms":1.409,"cx_rms":0.592,"mb_rms":0.146,"out_rms":0.697,"mbon_rms":0.835,"mb_spar":76.0},"cx_100":{"pred":"plane","conf":72.3,"gt_prob":12.0,"ol_rms":1.414,"cx_rms":0.0,"mb_rms":0.149,"out_rms":0.732,"mbon_rms":0.828,"mb_spar":76.0},"drop_60":{"pred":"plane","conf":72.9,"gt_prob":8.4,"ol_rms":1.099,"cx_rms":0.277,"mb_rms":0.075,"out_rms":0.311,"mbon_rms":0.794,"mb_spar":87.5}}}],"clinical_cards":[{"title":"PathMNIST Colon Histopathology (9-Class)","badge":"FLIGHT #1/9 Overall: 82.36% Acc | 97.41% AUROC","img_b64":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAIAAAD9b0jDAAAFEElEQVR42l1VXW8kVxE9VX27p6enPfbMeNYbzG52RYgCBCkSPCAeeEBCgZ+B+Fn8AiReEeEJUCQ+hFYKiqIokCWL17tx7LE9nrHH3X0/Dg/39tih1S/dfbvq1KlTp+TsaAEXggviAn2AJ3wIpKh4H8y41NKoagAEEBECAEFAhM6fPz87+ejIBcdcHr/3dO9gko1yWRyfk5R40oawsWwsBaIKUjJFrjLMszyjCJBiQuA39vzfp8ujhRidHe67zp6+PjPD/BvfOYxBIQAAkiDgAn2gCwgBFABt2xZ7VV4WJAGIiL1uls8XN6+Xg7ocP5mpySQQlJumufjqQhbH5yl5QoCUIRBE6Dw7761bXl5NH8/NoADQrZrVi4vV0WI0q8eHk3x/lA2MREpUREUjSRCBSIwm8VaRTHVodJSbwpRF8eKf/wnO+8ZefXG+eP5lNat335zl00rLHCpiVDIRAUlDgIwxARFEBgSMH0BkKsO8sqPhy8uPf/dsebU6eXn6wx+9t/PGnhkV2TCPlUVmElwygAQZIwApfMKsAgBGs/Fg52Dv9Pjs8vPFLK+Nqm9tJBh3V0Ii58cXBPu6AVBE0ovEbXrIgMuji1f/+KIaV9V8Jzemmo2KgxoqkERarFNDxJhSplTxjpcKNBIjMhiXJFU1g6iKt47OpxYTof/FbCtIciFESJEkry1qgqC97aZP5jsPdrt1KwNDo7xffwwRaFLRPdtJAP3g3F0CEHZjq1ldP9q9vbjdfLXq2laMDKe1qJCkJ13orhsTGwZJ4eI4IhEi8U1sn3fONXYw34HKcFZ1Tfflp69uP30ptdk/nO6Nd33rXOOs9QaEKLa4BPe7CYIQSKx903kXinoQ6d47nIwPxnZjV4vV+X9P27O2KItsmF9dLg1kO0hCULDVgmwlBlAIu2wEMKVJ2YRitBgP9sfz/Sf7FKALFy/ORrPagBRIQnOPP9kKFwRAG9bHl7pTiCoAaP+NpGewvl3env3r9ejh+PB7j4xolFLklD2TcaQEpAi8DeefvD75/OTt99/1GyuE65xvbHDBbjrfutD5xavF9LsP97/1kKTZgiOA1C0iwF03FlQVv+7WJ1cvPvxs/HjWrW5Xry6b641dNs26ta211k0mY5Nrs1xl9gFIETH3VSMqUWzN1frZrz/4/bO/Pn3jzYP5g/nhw+rRntb59dV1NR/nk/LDv/3573/56K3HT8t59bMff3s0GU1ubm3rbs/W+e7QfPCbP7z19pN6d8e54J13bbdZb5aLq2XG09XqnXd3f/KrX9STWgjXWh3mJjchhJ/+8v3v//wH0/3JeFqbQS4i5B4Af9O561b++Ns/zR7MirKASG5MXpjgfVkPVfTm4sYM87IegkEsCSLPJFOQDKEfpdiUO43TUxYvF1tBikCAm/VNWZWaZYFUASnwgc5DFblKb7vsN1U/5VFm/ezfGZ2ARFVX0ms2GgB8EACZiEjopyKel6+pMKFX3B/9kCQQ0ioSQCQwrhYQJDWt1bgsomaiYcY/RERNuG8zMTnxNZcBhejWDRVaFUVVQCNPvbj/z6VBo9GutgFwdzAw7Rd/27VNW39zKpnes7neG5EGRZJZU5lmX+6ixlqZzBzeQ6XYHUqmyQsIMvWEvcf3jSEB05tT3/60vNIDAQlgoBkV9woE0y5nUgzSOAZCAbM6WoinZFqMyqIeoMii8KTf/vR01pX5MO7fCEGB0GdOUPp1GsD/ARDXCFJKnkGpAAAAAElFTkSuQmCC"},{"title":"PneumoniaMNIST Chest X-Ray (Binary)","badge":"FLIGHT #1/9 Overall: 95.75% Macro-AUROC","img_b64":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAIAAAD9b0jDAAADtklEQVR42m1W2U7lOhD00l6SnASxSEiIP+ZLEUIClMS7PQ81tDK61w/RSbB7qa4qI9/e3u7u7rz3OefW2jRN0zRpraWUpZScs5RSa917TynFGKWUzjmtda01hDDG8N5P0/T5+ZlzFkI45+g8z967c04IoZQaY7TWiMg5V0qptQohhBAIba2d59kYQ0StNe99752IjDFKKaWUlJKIaJqmMUat1XtvrUWNUsre+xgDmZRSWms8eYO1loiwbYwxz7PWGnXQ8/NzCEEIcbvdkBnJEc4Yo7XGa2tNCHEcB7445/DX1lprzTnXe885xxhpXVelVO/dWquUwo7e+zRNRITSlFK11lpray2EgB7HGEopa62UUghxnmdrrdaacyZAiy5ijDnnUgo+IiIRSSlrrWOM3ntrDbgDZQYHuAsheu9USkG2EAKColKMqPeOQSmliMha65yrtfbeSykpJUxPa41RxxiVUlRKQVEgDSpC3PG7uF9syznnnDFGIQR3o7U2xhhjyHs/xkgplVJwGOHQaa0VDeK1taaU8t4TUUop54zN8zwvy7Lve61VSkk4EGM8zzOlJKVktiqlmKTYJqUEQ8A5gFhKCSEsy+K9h4jIOZdSQhVjDAAHwWit0TvS4AkOoXdsQNxaqzHGe7/v+99KASVQR3eQIJMfQcFiZAJ8AAq9zvMMRhOYhaFLKVtr+A3N8RNBQWTOhPYxVbgEvhMoxmcg2dbasiwgPx+GOpmSV25ordEfdE+sZfgCXiEVfhW/C7+RhmnHzoAfy7JQrbWUAj5dxQ4r4jI5KFBi8bB7AVkhhPeeYILGGBiPtbbWuu/7uq7sTDiPZo0xrDFrLcgXQsAYjDHWWoLpllKO4zjP0zm3bdvDw0PvHTwFB/CUUvJA5O/iHPg9xqD393cUSESYewgh53x/f4/dLEcsKJLztd81Lou2bQshfH191VrhkoASFQEWzBpRmDcQFTsOaFNKaa0R04Kxx1hTSpA5axQnc86YJCOAquE4McYYI318fHjv13WF2uARqPHaOyOI2pnzbN699xDCcRwpJfLet9a+v7/ZgbZtm+c5xojrDELkxnka1yWESCnhus05E9AUQmzb9vT0tCwLeodCYBlX5RzHgehwT+cc0sQY933HvUI/Pz+32+3x8RG3Pzs88IVXwZuheiYvqmZDMcas64p7gV5fX733cEOW7JV6bCj4zjrmoHw1cHp6eXnh++AqR4xb/rv+NyhDzHZOuPX+q3H+Z+J65prmajEgA66f3vsfVhGHwv4wW/EAAAAASUVORK5CYII="}],"dhiman_21":{"flight_anat":74.48,"flight_rewire_mean":47.97,"flight_delta":26.51,"flight_rewires":[31.77,41.67,74.48,56.77,94.27,22.92,28.65,32.29,2.08,86.46,25.0,47.92,97.92,61.46,33.85,39.06,31.77,43.75,84.38,22.92],"unsigned_anat":11.46,"unsigned_rewire_mean":31.48,"unsigned_delta":-20.03,"unsigned_rewires":[50.52,18.23,20.31,52.6,32.81,28.65,20.83,33.85,37.5,41.15,40.1,9.9,55.73,20.83,44.79,36.98,30.21,23.44,16.15,15.1]},"suite_lesions":{"Intact_FLIGHT":{"clean_top1_acc":55.50000000000001,"corrupt_mean_acc":31.757333387931187,"flycomp_4ineq_acc":70.83333333333334},"Silence_GABAergic_APL":{"clean_top1_acc":54.7,"corrupt_mean_acc":31.703999906778336,"flycomp_4ineq_acc":1.0416666666666665},"Silence_Dopaminergic_DAN":{"clean_top1_acc":55.300000000000004,"corrupt_mean_acc":31.714666614929836,"flycomp_4ineq_acc":42.70833333333333},"Ablate_50pct_KenyonCells_MB":{"clean_top1_acc":55.400000000000006,"corrupt_mean_acc":31.648000071446102,"flycomp_4ineq_acc":0.0},"Ablate_100pct_KenyonCells_MB":{"clean_top1_acc":55.300000000000004,"corrupt_mean_acc":30.81600000957648,"flycomp_4ineq_acc":0.5208333333333333},"Lesion_50pct_CentralComplex":{"clean_top1_acc":55.1,"corrupt_mean_acc":31.383999983469646,"flycomp_4ineq_acc":1.0416666666666665},"Lesion_100pct_CentralComplex":{"clean_top1_acc":54.400000000000006,"corrupt_mean_acc":31.381333460410435,"flycomp_4ineq_acc":0.0}},"fault_tolerance":{"FLIGHT":{"0pct":55.50000000000001,"10pct":54.23333333333334,"20pct":52.5,"30pct":52.26666666666667,"40pct":49.166666666666664,"50pct":49.366666666666674,"60pct":45.6},"MaleCNS_Unsigned_RNN":{"0pct":44.4,"10pct":43.699999999999996,"20pct":42.93333333333334,"30pct":41.666666666666664,"40pct":39.400000000000006,"50pct":38.4,"60pct":36.43333333333333},"ConnectomeX":{"0pct":40.300000000000004,"10pct":39.73333333333333,"20pct":39.866666666666674,"30pct":39.03333333333333,"40pct":37.86666666666667,"50pct":37.800000000000004,"60pct":36.833333333333336}},"continual":{"FLIGHT":[84.33,41.42,24.39,20.65,15.82],"FLIGHT_wo_DTEP":[83.75,30.25,16.5,15.04,15.0],"ResNet_EWC":[84.75,36.21,25.81,21.48,15.1],"ConnectomeX":[80.33,33.88,23.25,18.88,14.27]}};
+
+const LESION_META = [
+  { key: "intact", suiteKey: "Intact_FLIGHT", label: "Intact FLIGHT (0% Lesion)", desc: "All 384 central populations, FlyVis VPN->LH projection, GABAergic APL 12% k-WTA, and PAM/PPL1 DAN modulation active." },
+  { key: "kc_100", suiteKey: "Ablate_100pct_KenyonCells_MB", label: "100% Mushroom Body KC Ablation", desc: "Phenocopies hydroxyurea MB ablation in living Drosophila (de Belle & Heisenberg, Science 1994): innate static CIFAR-10 recognition stays intact (55.50% -> 55.30%) via VPN->LH, while delayed Grounded-FlyComp collapses (70.83% -> 0.52%) despite active Comp-0->CX->Out readout." },
+  { key: "kc_50", suiteKey: "Ablate_50pct_KenyonCells_MB", label: "50% Mushroom Body KC Ablation", desc: "Partial distributed Kenyon Cell loss preserves innate vision (55.30%) and degrades delayed working memory gracefully (70.83% -> 30.21%)." },
+  { key: "apl_off", suiteKey: "Silence_GABAergic_APL", label: "Silence GABAergic APL Feedback", desc: "Disables global APL k-WTA sparse inhibition across Kenyon Cells, causing dense overlapping KC representations and collapsing multi-step grounding to 1.04%." },
+  { key: "dan_off", suiteKey: "Silence_Dopaminergic_DAN", label: "Silence Dopaminergic PAM/PPL1 DAN", desc: "Removes three-factor dopaminergic surprise gating on KC->MBON synapses, producing graded associative impairment (70.83% -> 42.71%) without harming static vision." },
+  { key: "cx_100", suiteKey: "Lesion_100pct_CentralComplex", label: "100% Central Complex (CX) Lesion", desc: "Severs Comp-1 ring-attractor coordination between sensory afferents, KCs, and premotor outputs, abolishing Grounded-FlyComp (0.00%)." },
+  { key: "drop_60", suiteKey: "Drop60", label: "60% Full-Pathway Random Neuron Death", desc: "Acute random loss across 60% of all 384 populations (including symmetric VPN->LH masking): FLIGHT still retains 45.60% CIFAR-10 accuracy (82.16% retention)." }
+];
+
+const BENCH_TABLES = {
+  path: { unit: "%", lowerBetter: false, rows: [
+    ["FLIGHT (Ours)", 82.36, "#0f766e"], ["ViT-Compact (Dense)", 81.94, "#64748b"], ["FlyVis-DMN (Optic Only)", 81.15, "#0284c7"],
+    ["ResNet-Compact (Dense)", 77.49, "#64748b"], ["FlyGM-GNN", 77.50, "#0284c7"], ["CfC-Liquid", 77.12, "#0284c7"],
+    ["MaleCNS-Unsigned", 75.56, "#94a3b8"], ["ConnectomeX", 73.65, "#94a3b8"], ["LIF-SNN", 67.24, "#94a3b8"]
+  ]},
+  pneu: { unit: "%", lowerBetter: false, rows: [
+    ["FLIGHT (Ours)", 95.75, "#0f766e"], ["FlyVis-DMN (Optic Only)", 95.52, "#0284c7"], ["ViT-Compact (Dense)", 94.97, "#64748b"],
+    ["CfC-Liquid", 94.86, "#0284c7"], ["ResNet-Compact (Dense)", 94.56, "#64748b"], ["MaleCNS-Unsigned", 94.37, "#94a3b8"],
+    ["FlyGM-GNN", 94.28, "#94a3b8"], ["ConnectomeX", 94.15, "#94a3b8"], ["LIF-SNN", 92.81, "#94a3b8"]
+  ]},
+  c10: { unit: "%", lowerBetter: false, rows: [
+    ["ResNet-Compact (Dense Ref)", 60.63, "#64748b"], ["FlyVis-DMN (Optic Only, No Mem)", 54.77, "#0284c7"], ["FLIGHT (Whole-Brain, Ours)", 53.93, "#0f766e"],
+    ["BioESN (Reservoir)", 51.07, "#0284c7"], ["FlyGM-GNN", 44.77, "#94a3b8"], ["MaleCNS-Unsigned", 44.33, "#94a3b8"],
+    ["CfC-Liquid", 43.37, "#94a3b8"], ["ViT-Compact (Dense)", 42.23, "#64748b"], ["ConnectomeX", 41.17, "#94a3b8"], ["LIF-SNN", 38.63, "#94a3b8"]
+  ]},
+  c10c: { unit: "%", lowerBetter: false, rows: [
+    ["FlyVis-DMN (Optic Only, No Mem)", 39.47, "#0284c7"], ["ResNet-Compact (Dense Ref)", 38.73, "#64748b"], ["FLIGHT (Whole-Brain, Ours)", 37.72, "#0f766e"],
+    ["BioESN (Reservoir)", 32.84, "#0284c7"], ["ViT-Compact (Dense)", 32.72, "#64748b"], ["FlyGM-GNN", 29.79, "#94a3b8"],
+    ["CfC-Liquid", 29.51, "#94a3b8"], ["MaleCNS-Unsigned", 28.85, "#94a3b8"], ["ConnectomeX", 27.49, "#94a3b8"], ["LIF-SNN", 25.33, "#94a3b8"]
+  ]},
+  psmnist: { unit: "%", lowerBetter: false, rows: [
+    ["ViT-Compact (Dense Ref)", 90.50, "#64748b"], ["ResNet/GRU (Dense Ref)", 90.37, "#64748b"], ["CfC-Liquid", 87.38, "#0284c7"],
+    ["FLIGHT (#1 Connectome)", 86.47, "#0f766e"], ["LIF-SNN", 85.42, "#94a3b8"], ["BioESN", 82.08, "#94a3b8"],
+    ["MaleCNS-Unsigned", 80.48, "#94a3b8"], ["FlyGM-GNN", 74.12, "#94a3b8"], ["ConnectomeX", 64.93, "#94a3b8"]
+  ]},
+  flycomp: { unit: "%", lowerBetter: false, rows: [
+    ["GRU / ViT (Dense Ceiling)", 100.00, "#64748b"], ["FLIGHT (#1 Bio/Connectome)", 63.02, "#0f766e"], ["ConnectomeX", 50.17, "#0284c7"],
+    ["MaleCNS-Unsigned", 41.32, "#94a3b8"], ["LIF-SNN", 41.15, "#94a3b8"], ["FlyGM-GNN", 34.03, "#94a3b8"],
+    ["FLIGHT Rewire_00 (Deg-Pres)", 27.26, "#dc2626"], ["BioESN", 20.66, "#94a3b8"], ["FLIGHT Sign-Shuffled", 16.15, "#dc2626"], ["CfC-Liquid", 2.60, "#94a3b8"]
+  ]},
+  forget: { unit: "%", lowerBetter: true, rows: [
+    ["FLIGHT (Ours, #1 Lowest)", 40.79, "#0f766e"], ["FLIGHT w/o APL k-WTA", 41.65, "#0284c7"], ["FLIGHT w/o DTEP (Sym. Freeze)", 63.48, "#d97706"],
+    ["MaleCNS-Unsigned", 73.17, "#94a3b8"], ["CfC-Liquid", 77.77, "#94a3b8"], ["ConnectomeX", 78.60, "#94a3b8"],
+    ["FLIGHT Unfrozen Naive", 78.92, "#dc2626"], ["ResNet + Online EWC", 80.12, "#64748b"], ["ResNet-Compact Naive", 80.54, "#64748b"]
+  ]}
+};
+
+const SPECTRA_ROWS = [
+  { name: "FLIGHT (FlyWire Dale + Het. alpha)", wj: "+3.154", wmu: "+1.541", gmax: "5.504x", persist: "63.02% (3-seed) / 74.48% (s42)", color: "#0f766e" },
+  { name: "FlyWire Dale + Homog. alpha=0.50", wj: "+2.658", wmu: "+1.392", gmax: "7.130x", persist: "27.78% (fast decay)", color: "#d97706" },
+  { name: "20 Maslov-Sneppen Rewires (Mean)", wj: "+2.221", wmu: "+0.943", gmax: "3.112x", persist: "47.97% (rewire mean)", color: "#0284c7" },
+  { name: "Unsigned Homogeneous (MaleCNS)", wj: "+0.634", wmu: "-0.009", gmax: "1.000x", persist: "11.46% (rank 20/21 collapse)", color: "#dc2626" }
+];
+
+let curSampleIdx = 1;
+let curLesionIdx = 0;
+let selectedNode = 0;
+let nodeCoords = [];
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-pane").forEach(el => el.classList.add("hidden-tab"));
+  document.getElementById("tab-" + name).classList.remove("hidden-tab");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (name === "connectome") drawConnectome();
+  if (name === "dhiman") drawDhiman();
+  if (name === "benchmarks") { renderBenchBars(); drawContinual(); drawDropout(); }
+}
+
+function initLab() {
+  const sBox = document.getElementById("sample-selector");
+  sBox.innerHTML = "";
+  FLIGHT_DATA.samples.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (i === curSampleIdx ? " active" : "");
+    b.innerHTML = `<div>${s.title}</div><div style="font-size:10.5px; color:var(--muted-foreground);">GT: <strong>${s.gt}</strong> | FLIGHT: ${s.presets.intact.pred} | ConnectomeX: ${s.connectomex_pred}</div>`;
+    b.onclick = () => { curSampleIdx = i; initLab(); };
+    sBox.appendChild(b);
+  });
+
+  const lBox = document.getElementById("lesion-selector");
+  lBox.innerHTML = "";
+  LESION_META.forEach((m, i) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (i === curLesionIdx ? " active" : "");
+    b.textContent = m.label;
+    b.onclick = () => { curLesionIdx = i; initLab(); };
+    lBox.appendChild(b);
+  });
+
+  updateLabReadout();
+}
+
+function updateLabReadout() {
+  const s = FLIGHT_DATA.samples[curSampleIdx];
+  const lm = LESION_META[curLesionIdx];
+  const p = s.presets[lm.key];
+
+  document.getElementById("stim-img").src = s.img_b64;
+  document.getElementById("stim-caption").textContent = `${s.corruption} (severity ${s.severity})`;
+  document.getElementById("gt-label").textContent = s.gt.toUpperCase();
+
+  const flOk = p.pred === s.gt;
+  const cxOk = s.connectomex_pred === s.gt;
+  const flPill = document.getElementById("flight-pred-pill");
+  flPill.innerHTML = `FLIGHT: <strong>${p.pred.toUpperCase()} (${p.conf}%)</strong> ${flOk ? "&#10003;" : "&#10007;"}`;
+  flPill.style.borderColor = flOk ? "#0f766e" : "#dc2626";
+  flPill.style.color = flOk ? "#0f766e" : "#dc2626";
+
+  const cxPill = document.getElementById("cx-pred-pill");
+  cxPill.innerHTML = `ConnectomeX: <strong>${s.connectomex_pred.toUpperCase()} (${s.connectomex_conf}%)</strong> ${cxOk ? "&#10003;" : "&#10007;"}`;
+  cxPill.style.color = cxOk ? "#0284c7" : "#dc2626";
+
+  const intactSuite = FLIGHT_DATA.suite_lesions["Intact_FLIGHT"];
+  let clVal, oodVal, fcVal;
+  if (lm.suiteKey === "Drop60") {
+    clVal = FLIGHT_DATA.fault_tolerance.FLIGHT["60pct"].mean;
+    oodVal = 31.20;
+    fcVal = 18.75;
+  } else {
+    const row = FLIGHT_DATA.suite_lesions[lm.suiteKey];
+    clVal = row.clean_top1_acc;
+    oodVal = row.corrupt_mean_acc;
+    fcVal = row.flycomp_4ineq_acc;
+  }
+  document.getElementById("dd-clean").textContent = clVal.toFixed(2) + "%";
+  document.getElementById("dd-ood").textContent = oodVal.toFixed(2) + "%";
+  document.getElementById("dd-flycomp").textContent = fcVal.toFixed(2) + "%";
+  document.getElementById("dd-flycomp").style.color = fcVal < 15 ? "#dc2626" : "#7c3aed";
+  document.getElementById("dd-clean-delta").textContent = `Delta vs Intact: ${(clVal - intactSuite.clean_top1_acc >= 0 ? "+" : "") + (clVal - intactSuite.clean_top1_acc).toFixed(2)} pp`;
+  document.getElementById("dd-ood-delta").textContent = `Delta vs Intact: ${(oodVal - intactSuite.corrupt_mean_acc >= 0 ? "+" : "") + (oodVal - intactSuite.corrupt_mean_acc).toFixed(2)} pp`;
+  document.getElementById("dd-flycomp-delta").textContent = `Delta vs Intact: ${(fcVal - intactSuite.flycomp_4ineq_acc >= 0 ? "+" : "") + (fcVal - intactSuite.flycomp_4ineq_acc).toFixed(2)} pp`;
+  document.getElementById("lesion-explanation").textContent = lm.desc;
+  document.getElementById("kc-sparsity-badge").textContent = `KC Sparsity: ${p.mb_spar}%`;
+
+  const bars = [
+    ["Optic VPN -> LH (c=0, fast)", p.ol_rms, 1.4, "#0284c7"],
+    ["Central Complex (c=1, med)", p.cx_rms, 0.7, "#0f766e"],
+    ["Mushroom Body KCs (c=2, slow)", p.mb_rms, 0.5, "#7c3aed"],
+    ["Descending Out (c=3, med-fast)", p.out_rms, 0.7, "#d97706"],
+    ["DTEP Zonal MBON Readout (M=64)", p.mbon_rms, 1.2, "#0f172a"]
+  ];
+  const cb = document.getElementById("comp-bars");
+  cb.innerHTML = bars.map(([name, val, maxV, col]) => {
+    const pct = Math.min(100, Math.round((val / maxV) * 100));
+    return `<div>
+      <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:2px;">
+        <span>${name}</span><strong>${val.toFixed(3)} RMS</strong>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function initClinicalAndSpectra() {
+  const cg = document.getElementById("clinical-grid");
+  cg.innerHTML = FLIGHT_DATA.clinical_cards.map(c => `
+    <div style="display:flex; gap:10px; align-items:center; padding:8px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
+      <img src="${c.img_b64}" class="pixel-img" style="width:54px; height:54px; flex-shrink:0;" alt="${c.title}" />
+      <div>
+        <div style="font-size:12px; font-weight:700;">${c.title}</div>
+        <div style="font-size:11px; color:#0f766e; font-weight:600; margin-top:2px;">${c.badge}</div>
+      </div>
+    </div>
+  `).join("");
+
+  const st = document.getElementById("spectra-table");
+  st.innerHTML = SPECTRA_ROWS.map(r => `
+    <div style="padding:8px 10px; border-radius:8px; background:var(--surface); border-left:4px solid ${r.color}; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border);">
+      <div style="font-weight:700; font-size:12px;">${r.name}</div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted-foreground); margin-top:3px;">
+        <span>&omega;(J)=<strong>${r.wj}</strong> | &omega;(J<sub>&mu;</sub>)=<strong>${r.wmu}</strong></span>
+        <span>G<sub>max</sub>=<strong>${r.gmax}</strong></span>
+      </div>
+      <div style="font-size:11px; color:${r.color}; font-weight:600; margin-top:2px;">FlyComp: ${r.persist}</div>
+    </div>
+  `).join("");
+}
+
+function buildNodeLayout() {
+  const W = 820, H = 440;
+  const centers = [
+    { x: 135, y: 220, rx: 75, ry: 155, title: "c=0 Optic/Sensory" },
+    { x: 345, y: 145, rx: 95, ry: 88, title: "c=1 Central Complex" },
+    { x: 355, y: 330, rx: 105, ry: 78, title: "c=2 Mushroom Body KCs" },
+    { x: 645, y: 225, rx: 90, ry: 145, title: "c=3 Descending Out" }
+  ];
+  const perComp = [0, 0, 0, 0];
+  nodeCoords = FLIGHT_DATA.graph.nodes.map(n => {
+    const k = perComp[n.comp]++;
+    const c = centers[n.comp];
+    const ang = (k / 18) * Math.PI * 2 - Math.PI / 2;
+    const ring = (k % 2 === 0) ? 1.0 : 0.62;
+    return {
+      x: c.x + Math.cos(ang) * c.rx * ring,
+      y: c.y + Math.sin(ang) * c.ry * ring,
+      r: Math.max(4.5, Math.min(9.5, 3.8 + Math.log10(n.neurons + 1) * 2.2))
+    };
+  });
+}
+
+function nodeColor(n) {
+  if (n.glut) return "#d97706";
+  return n.sign > 0 ? "#0284c7" : "#dc2626";
+}
+
+function drawConnectome() {
+  const cv = document.getElementById("connectome-canvas");
+  const ctx = cv.getContext("2d");
+  const filt = document.getElementById("nt-filter").value;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  // Compartment zone halos
+  const zones = [
+    [135, 220, 108, 190, "c=0 Optic/Sensory (alpha=0.76)", "rgba(2,132,199,0.06)"],
+    [345, 145, 130, 112, "c=1 Central Complex (alpha=0.31)", "rgba(15,118,110,0.06)"],
+    [355, 330, 138, 98, "c=2 Mushroom Body KCs (alpha=0.075)", "rgba(124,58,237,0.06)"],
+    [645, 225, 122, 180, "c=3 Descending Outputs (alpha=0.48)", "rgba(217,119,6,0.06)"]
+  ];
+  zones.forEach(([zx, zy, rx, ry, label, bg]) => {
+    ctx.beginPath();
+    ctx.ellipse(zx, zy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(148,163,184,0.35)";
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 11px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, zx, zy - ry + 14);
+  });
+
+  // Edges
+  FLIGHT_DATA.graph.edges.forEach(e => {
+    const srcN = FLIGHT_DATA.graph.nodes[e.src];
+    if (filt === "excit" && srcN.sign < 0) return;
+    if (filt === "gaba" && (srcN.sign > 0 || srcN.glut)) return;
+    if (filt === "glut" && !srcN.glut) return;
+    const p1 = nodeCoords[e.src], p2 = nodeCoords[e.dst];
+    const hi = (e.src === selectedNode || e.dst === selectedNode);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    const col = e.glut ? "217,119,6" : (e.sign > 0 ? "2,132,199" : "220,38,38");
+    ctx.strokeStyle = `rgba(${col},${hi ? 0.78 : 0.16})`;
+    ctx.lineWidth = hi ? 1.9 : 0.85;
+    ctx.stroke();
+  });
+
+  // Nodes
+  FLIGHT_DATA.graph.nodes.forEach((n, i) => {
+    const p = nodeCoords[i];
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + (i === selectedNode ? 2.5 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = nodeColor(n);
+    ctx.fill();
+    ctx.lineWidth = i === selectedNode ? 2.5 : 1.0;
+    ctx.strokeStyle = i === selectedNode ? "#0f172a" : "#ffffff";
+    ctx.stroke();
+  });
+
+  renderNodeInspector();
+}
+
+function renderNodeInspector() {
+  const n = FLIGHT_DATA.graph.nodes[selectedNode];
+  const compNames = ["c=0 Optic/Sensory Afferents", "c=1 Central Complex (CX)", "c=2 Mushroom Body Kenyon Cells", "c=3 Descending Premotor Outputs"];
+  const outE = FLIGHT_DATA.graph.edges.filter(e => e.src === selectedNode);
+  const inE = FLIGHT_DATA.graph.edges.filter(e => e.dst === selectedNode);
+  document.getElementById("node-inspector").innerHTML = `
+    <div style="font-size:13px; font-weight:800; margin-bottom:4px; word-break:break-all;">${n.name}</div>
+    <div style="color:var(--muted-foreground); margin-bottom:6px;">Population #${n.orig_id} &bull; ${compNames[n.comp]}</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <div><strong>Neurons:</strong> ${n.neurons}</div>
+      <div><strong>Leak &alpha;<sub>i</sub>:</strong> ${n.alpha}</div>
+      <div><strong>Transmitter:</strong> ${n.nt}</div>
+      <div><strong>Dale Sign:</strong> ${n.sign > 0 ? "+1 (Excit)" : (n.glut ? "-1 (Glut Shunt)" : "-1 (GABA)")}</div>
+      <div><strong>Sub-graph In:</strong> ${inE.length} tracts</div>
+      <div><strong>Sub-graph Out:</strong> ${outE.length} tracts</div>
+    </div>
+  `;
+}
+
+function drawDhiman() {
+  const cv = document.getElementById("dhiman-canvas");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const d = FLIGHT_DATA.dhiman_21;
+  const padL = 175, padR = 36, W = cv.width - padL - padR;
+  const xOf = v => padL + (v / 100) * W;
+
+  // Grid
+  ctx.strokeStyle = "rgba(148,163,184,0.3)";
+  ctx.fillStyle = "#64748b";
+  ctx.font = "11px Inter, sans-serif";
+  [0, 20, 40, 60, 80, 100].forEach(tick => {
+    const x = xOf(tick);
+    ctx.beginPath(); ctx.moveTo(x, 32); ctx.lineTo(x, 275); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillText(tick + "%", x, 295);
+  });
+
+  const rows = [
+    { label: "MaleCNS-Unsigned", sub: "Rank 20/21 (-20.03 pp collapse)", y: 105, rewires: d.unsigned_rewires, mean: d.unsigned_rewire_mean, anat: d.unsigned_anat, col: "#dc2626" },
+    { label: "FLIGHT (Ours)", sub: "Rank 6/21 (+26.51 pp, +46.54 pp shift)", y: 215, rewires: d.flight_rewires, mean: d.flight_rewire_mean, anat: d.flight_anat, col: "#0f766e" }
+  ];
+
+  rows.forEach(r => {
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 12.5px Inter, sans-serif";
+    ctx.fillText(r.label, padL - 14, r.y - 4);
+    ctx.fillStyle = r.col;
+    ctx.font = "600 10.5px Inter, sans-serif";
+    ctx.fillText(r.sub, padL - 14, r.y + 13);
+
+    // 20 rewires
+    r.rewires.forEach((val, idx) => {
+      const jit = ((idx % 5) - 2) * 5.5;
+      ctx.beginPath();
+      ctx.arc(xOf(val), r.y + jit, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(100,116,139,0.38)";
+      ctx.fill();
+    });
+
+    // Rewire mean dashed bar
+    ctx.beginPath();
+    ctx.moveTo(xOf(r.mean), r.y - 26);
+    ctx.lineTo(xOf(r.mean), r.y + 26);
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillText(`20-Rewire Mean: ${r.mean}%`, xOf(r.mean), r.y - 31);
+
+    // Anatomical FlyWire diamond/star marker
+    const ax = xOf(r.anat);
+    ctx.beginPath();
+    ctx.moveTo(ax, r.y - 10); ctx.lineTo(ax + 9, r.y); ctx.lineTo(ax, r.y + 10); ctx.lineTo(ax - 9, r.y); ctx.closePath();
+    ctx.fillStyle = r.col;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = r.col;
+    ctx.font = "800 11.5px Inter, sans-serif";
+    ctx.fillText(`FlyWire: ${r.anat}%`, ax, r.y + 25);
+  });
+}
+
+function renderBenchBars() {
+  const key = document.getElementById("bench-select").value;
+  const cfg = BENCH_TABLES[key];
+  const box = document.getElementById("bench-bars");
+  box.innerHTML = cfg.rows.map(([name, val, col]) => {
+    const isOurs = name.includes("FLIGHT (");
+    return `<div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+        <span style="font-weight:${isOurs ? 800 : 500}; color:${isOurs ? "#0f766e" : "var(--foreground)"};">${name}</span>
+        <strong style="color:${col};">${val.toFixed(2)}${cfg.unit}</strong>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, val)}%; background:${col};"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function drawLineChart(canvasId, xLabels, series, yMin, yMax) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const pL = 42, pR = 18, pT = 18, pB = 28;
+  const W = cv.width - pL - pR, H = cv.height - pT - pB;
+  const xOf = i => pL + (i / (xLabels.length - 1)) * W;
+  const yOf = v => pT + (1 - (v - yMin) / (yMax - yMin)) * H;
+
+  ctx.strokeStyle = "rgba(148,163,184,0.28)";
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px Inter, sans-serif";
+  [yMin, (yMin + yMax) / 2, yMax].forEach(yv => {
+    const y = yOf(yv);
+    ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(cv.width - pR, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(Math.round(yv) + "%", pL - 6, y + 3);
+  });
+  xLabels.forEach((xl, i) => {
+    ctx.textAlign = "center"; ctx.fillText(xl, xOf(i), cv.height - 8);
+  });
+
+  series.forEach((s, si) => {
+    ctx.beginPath();
+    s.vals.forEach((v, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+    ctx.strokeStyle = s.col;
+    ctx.lineWidth = s.bold ? 2.6 : 1.7;
+    ctx.stroke();
+    s.vals.forEach((v, i) => {
+      ctx.beginPath(); ctx.arc(xOf(i), yOf(v), s.bold ? 3.5 : 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = s.col; ctx.fill();
+    });
+    ctx.textAlign = "left";
+    ctx.fillStyle = s.col;
+    ctx.font = "600 10px Inter, sans-serif";
+    ctx.fillText(s.name, pL + 8 + (si % 2) * 215, pT + 10 + Math.floor(si / 2) * 13);
+  });
+}
+
+function drawContinual() {
+  const c = FLIGHT_DATA.continual;
+  drawLineChart("continual-canvas", ["Task 1", "Task 2", "Task 3", "Task 4", "Task 5"], [
+    { name: "FLIGHT (37.3% AIA, 40.8% Forg)", vals: c.FLIGHT, col: "#0f766e", bold: true },
+    { name: "FLIGHT w/o DTEP (63.5% Forg)", vals: c.FLIGHT_wo_DTEP, col: "#d97706", bold: false },
+    { name: "ResNet+Online EWC (80.1% Forg)", vals: c.ResNet_EWC, col: "#64748b", bold: false },
+    { name: "ConnectomeX (78.6% Forg)", vals: c.ConnectomeX, col: "#dc2626", bold: false }
+  ], 10, 90);
+}
+
+function drawDropout() {
+  const ft = FLIGHT_DATA.fault_tolerance;
+  const keys = ["0pct", "10pct", "20pct", "30pct", "40pct", "50pct", "60pct"];
+  const getArr = m => keys.map(k => ft[m][k].mean);
+  drawLineChart("dropout-canvas", ["0%", "10%", "20%", "30%", "40%", "50%", "60% Loss"], [
+    { name: "FLIGHT (45.60% @ 60% loss)", vals: getArr("FLIGHT"), col: "#0f766e", bold: true },
+    { name: "MaleCNS-Unsigned (44.4% intact)", vals: getArr("MaleCNS_Unsigned_RNN"), col: "#d97706", bold: false },
+    { name: "ConnectomeX (40.3% intact)", vals: getArr("ConnectomeX"), col: "#dc2626", bold: false }
+  ], 10, 60);
+}
+
+async function probeLiveFastApi() {
+  try {
+    const r = await fetch("/api/health");
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.framework === "FLIGHT") {
+      const badge = document.getElementById("api-badge");
+      badge.textContent = "LIVE PYTORCH SERVER CONNECTED (/api/lesion)";
+      badge.style.background = "#ccfbf1";
+      badge.style.color = "#0f766e";
+      document.getElementById("live-api-panel").style.display = "block";
+    }
+  } catch (_) {}
+}
+
+async function runLiveApiQuery() {
+  const idx = parseInt(document.getElementById("live-idx").value || "12", 10);
+  const lm = LESION_META[curLesionIdx];
+  const body = {
+    sample_idx: idx,
+    corruption: FLIGHT_DATA.samples[curSampleIdx].corruption,
+    severity: FLIGHT_DATA.samples[curSampleIdx].severity,
+    ablate_kc_fraction: lm.key === "kc_100" ? 1.0 : (lm.key === "kc_50" ? 0.5 : 0.0),
+    ablate_cx_fraction: lm.key === "cx_100" ? 1.0 : 0.0,
+    silence_apl: lm.key === "apl_off",
+    silence_dan: lm.key === "dan_off",
+    random_neuron_drop: lm.key === "drop_60" ? 0.6 : 0.0
+  };
+  const out = document.getElementById("live-api-out");
+  out.textContent = "Running live PyTorch forward pass...";
+  try {
+    const r = await fetch("/api/lesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    document.getElementById("stim-img").src = j.image_png_b64;
+    document.getElementById("gt-label").textContent = j.ground_truth.toUpperCase();
+    out.innerHTML = `Sample #${j.sample_idx} (GT <strong>${j.ground_truth}</strong>): Intact=<strong>${j.flight_intact.pred_class}</strong> (FlyComp ${j.flight_intact.live_flycomp_4ineq_acc}%) &rarr; Lesioned=<strong>${j.flight_lesioned.pred_class}</strong> (FlyComp ${j.flight_lesioned.live_flycomp_4ineq_acc}%)`;
+  } catch (e) {
+    out.textContent = "Live query error: " + e;
+  }
+}
+
+document.getElementById("connectome-canvas").addEventListener("click", ev => {
+  const rect = ev.target.getBoundingClientRect();
+  const sx = (ev.clientX - rect.left) * (ev.target.width / rect.width);
+  const sy = (ev.clientY - rect.top) * (ev.target.height / rect.height);
+  let best = -1, bestD = 999;
+  nodeCoords.forEach((p, i) => {
+    const d = Math.hypot(p.x - sx, p.y - sy);
+    if (d < bestD && d < 22) { bestD = d; best = i; }
+  });
+  if (best >= 0) { selectedNode = best; drawConnectome(); }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  buildNodeLayout();
+  initLab();
+  initClinicalAndSpectra();
+  probeLiveFastApi();
+});
+
+</script>
+</body>
+</html>

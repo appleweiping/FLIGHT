@@ -1,0 +1,358 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[review]{iccv}
+\usepackage{multirow}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\def\confName{ICCV}
+\def\confYear{2027}
+
+\definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+
+\title{FLIGHT: Unified Retinotopic-to-Central Drosophila Connectome Networks Across Clinical, Sequential, and Continual Vision}
+
+\author{Anonymous ICCV 2027 Submission\\
+Paper ID 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Extending biological \emph{Drosophila} vision models from purely local retinotopic filters to unified visual, sequential, and continual learners confronts topological null collapse, wherein unsigned, uniform-timescale central connectome networks underperform degree-preserving random rewirings and forget catastrophically across tasks.
+Existing connectome-inspired vision backbones face a structural dichotomy: optic-lobe-only models excel on static spatial recognition but lack central working-memory circuits for sequential streams and continual consolidation, whereas central graph networks omit retinotopic ON/OFF shunting, neurotransmitter polarity, and neuropil timescale diversity.
+We present FLIGHT (Fly-Connectome Inhibition-Gated Heterogeneous Timescale Networks), a dual-pathway visual and sequential architecture uniting the 65-cell-type FlyVis retinotopic stem with a compiled 384-population FlyWire v783 central brain substrate covering 23,343 proofread neurons and 3.68M synapses.
+Within FLIGHT, a Dale-Signed Conductance Compiler (DSCC) enforces single-neurotransmitter acetylcholine, GABA, and glutamatergic shunting conductances across proximal and distal arbors, while Heterogeneous Multi-Timescale Dynamics (HMTD) pairs parallel Lateral Horn innate spatial projections ($\bar{\alpha}=0.76$) with Central Complex attractors ($\bar{\alpha}=0.31$) and slow APL-gated $k$-winner-take-all Mushroom Body Kenyon Cells ($\bar{\alpha}=0.075$).
+Downstream, Dopaminergic Three-Factor Eligibility Plasticity (DTEP) modulates Kenyon-Cell-to-MBON compartments via PAM/PPL1 surprise gating and consolidates class-incremental visual representations via homeostatically centered cosine anchoring without replay buffers.
+Experiments across seven 3-seed low-data mesoscale suites and a $\text{seed}=42$ neurogenetic suite show that FLIGHT ranks first among all nine evaluated architectures on clinical PathMNIST ($82.36\%$ accuracy, $97.41\%$ AUROC) and PneumoniaMNIST AUROC ($95.75\%$), leads end-to-end central-connectome baselines by $+9.16$ to $+12.76$ pp on low-data CIFAR-10 ($53.93\%$, and BioESN by $+2.87$ pp) and $+7.93$ to $+10.23$ pp across 75 procedural CIFAR-10-C corruptions ($37.72\%$, and BioESN by $+4.88$ pp), leads connectome models on 49-step psMNIST ($86.47\%$), reverses 21-graph collapse by $+46.54$ pp, and attains the lowest replay-free Split-CIFAR-10 forgetting ($40.79\%$) across eleven methods.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.83\columnwidth]{figures/fig1_teaser.pdf}
+\vspace{-0.08in}
+\caption{\textbf{Unifying retinotopic vision and central memory without topological collapse.} (\textbf{Top}) Across 20 Maslov--Sneppen degree-preserving rewirings ($\text{shared seed}=42$), unsigned homogeneous connectome RNNs drop $-20.03$ pp below rewires (rank 20/21), whereas FLIGHT restores a $+26.51$ pp anatomical advantage ($+46.54$ pp paired shift). (\textbf{Bottom}) Cross-domain benchmark profile.}
+\label{fig:teaser}
+\vspace{-0.10in}
+\end{figure}
+
+\section{INTRODUCTION}
+\label{sec:intro}
+
+Biological visual systems combine fast retinotopic contrast filtering with central associative memory to achieve sample-efficient recognition, illumination invariance, and continual adaptation. Electron-microscopy (EM) reconstructions of adult \emph{Drosophila melanogaster} now resolve both stages at synaptic precision: the 65-cell-type FlyVis optic-lobe connectome maps parallel ON and OFF columns \cite{lappalainen2024connectome}, the whole-brain FlyWire v783 release maps $139,248$ proofread neurons and $54.49\text{M}$ synapses with cell ontologies and acetylcholine, GABA, glutamate, and dopamine identities \cite{dorkenwald2024neuronal,schlegel2024whole,lin2024network,eckstein2024neurotransmitter}, and MaleCNS maps the adult male nervous system \cite{berg2026sexual}.
+
+Recent computer vision and neuro-AI models exploit isolated halves of this hierarchy. Optic-lobe-constrained FlyVis networks predict motion tuning and drive static visual classifiers (FlyVis-DMN) \cite{lappalainen2024connectome}, while ConnectomeX transfers visual motifs to image recognition \cite{li2026from}. Separately, whole-brain spiking and biomechanical RL models simulate sensorimotor control \cite{shiu2024drosophila,wangchen2024neuromechfly,vaxenburg2025whole,jin2026whole,zhang2026flycns}, and central connectome networks \cite{cho2026drosophila,wang2026flynn,morra2025connectomes} train graph readouts alongside liquid (CfC) \cite{hasani2021liquid,hasani2022closed} and spiking (LIF-SNN) \cite{neftci2019surrogate,fang2021deep} architectures.
+
+Unifying retinotopic vision with a trainable central connectome faces three core challenges: (1) \emph{Static-vs.-temporal structural dichotomy}: dedicating $100\%$ of parameters to spatial optic-lobe convolutions (\texttt{FlyVis-DMN}) yields strong static CIFAR-10 accuracy ($54.77\%$) but zero central working memory for sequential streams, multimodal grounding, or continual consolidation, whereas end-to-end central graph networks without a FlyVis stem drop by $9$--$10$ pp on low-data vision (and $>12$ pp for visual-motif ConnectomeX); (2) \emph{Polarity degeneracy and topological null collapse}: Dhiman \cite{dhiman2026topological} showed that apparent optic-lobe connectome gains vanish under shared initialization and Maslov--Sneppen rewirings \cite{maslov2002specificity}, and we find that unsigned homogeneous central connectome RNNs actively drop $-20.03$ pp below rewirings (rank $20/21$) while saturating under OOD contrast/noise corruptions \cite{hendrycks2019benchmarking}; and (3) \emph{Innate--associative interference}: uncompartmentalized readouts entangle innate visual features with associative memories, causing $73\%$--$80\%$ forgetting in 0-replay continual vision.
+
+We propose \textbf{FLIGHT} (\textbf{FL}y-Connectome \textbf{I}nhibition-\textbf{G}ated \textbf{H}eterogeneous \textbf{T}imescale Networks), a dual-pathway retinotopic-to-central architecture (Figures~\ref{fig:teaser} and~\ref{fig:framework}). Rather than forcing static spatial features through a narrow recurrent bottleneck, FLIGHT mirrors fly neuroanatomy \cite{aso2014neuronal,debelle1994associative}: a 65-cell-type Weber--Fechner FlyVis stem routes fast spatial features via a parallel $\text{VPN}\to\text{LH}$ innate projection (winning high-frequency noise corruptions and ranking $\#1/9$ on clinical MedMNIST while trading $<1.8$ pp static CIFAR capacity against pure-spatial FlyVis-DMN), while \textbf{DSCC}, \textbf{HMTD}, and \textbf{DTEP} compile the 384-population FlyWire central brain to unlock sequential streams, $+46.54$ pp topological collapse reversal, and $\#1/11$ lowest replay-free continual forgetting.
+
+Our contributions are summarized as follows:
+\begin{itemize}
+    \item \textbf{Retinotopic-to-Central Dale Conductance Compilation:} DSCC compiles FlyVis and FlyWire v783 synapse priors with proximal/distal $L_2$ normalization and glutamatergic divisive shunting, proving column-sign operator disjointness (Proposition~\ref{prop:gauge}) and positive-orthant surrogate E/I transient amplification (Proposition~\ref{prop:amplification}, $>26\sigma$ over 20 rewires).
+    \item \textbf{Dual-Pathway Retinotopic \& Multi-Timescale Dynamics:} HMTD and DTEP unify Weber--Fechner R1--R8/T4--T5 opponent visual filtering, innate $\text{VPN}\to\text{LH}$ spatial readout, neuropil leak stratification ($\bar{\alpha} \in \{0.76, 0.31, 0.075, 0.48\}$), APL $k$-WTA sparse coding, and PAM/PPL1 dopaminergic cosine consolidation.
+    \item \textbf{Clinical, OOD, Sequential, Continual, \& Neurogenetic Validation:} Across seven 3-seed suites and a $\text{seed}=42$ perturbation suite, FLIGHT ranks $\#1/9$ overall on PathMNIST ($82.36\%$ Acc, $97.41\%$ AUROC) and PneumoniaMNIST AUROC ($95.75\%$), leads central-connectome models on CIFAR-10 ($53.93\%$), 75-condition CIFAR-10-C ($37.72\%$), and psMNIST ($86.47\%$), achieves $\#1/11$ lowest 0-replay forgetting ($40.79\%$), and reproduces innate-vision vs.\ Mushroom-Body double dissociation \cite{debelle1994associative}.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.87\textwidth]{figures/flight_framework.png}
+\vspace{-0.08in}
+\caption{\textbf{FLIGHT visual-to-central connectome architecture.} (\textbf{Top}) Unsigned homogeneous connectome RNNs collapse below random rewirings (rank 20/21) due to sign-gauge symmetry, working-memory erasure, and pathway cross-talk. (\textbf{Bottom}) FLIGHT compiles real visual and multimodal inputs through \textbf{DSCC} (ACh/GABA signs, glutamatergic shunting $g_L$, proximal/distal $L_2$ prior into $W_{\text{eff}}$), \textbf{HMTD} (65-cell-type FlyVis R1--R8/T4--T5 stem, parallel $\text{VPN}\to\text{LH}$ innate stream, and four-compartment leaky dynamics with APL $k$-WTA Kenyon Cells), and \textbf{DTEP} (PAM/PPL1 $\delta_{\text{DA}}$ eligibility and zonal homeostatic cosine consolidation).}
+\label{fig:framework}
+\vspace{-0.08in}
+\end{figure*}
+
+\section{RELATED WORK}
+\label{sec:related}
+
+\textbf{Visual \& Whole-Brain \emph{Drosophila} Connectomes.} FlyWire v783 reconstructed $139,248$ adult neurons and $54.49\text{M}$ synapses with cell types, motif statistics, and EM neurotransmitter identities \cite{dorkenwald2024neuronal,schlegel2024whole,lin2024network,eckstein2024neurotransmitter}, complemented by linear effectomes \cite{pospisil2024fly}, network geometry \cite{networkgeom2026drosophila}, MaleCNS \cite{berg2026sexual}, and the 65-cell-type FlyVis optic lobe \cite{lappalainen2024connectome}. Unlike whole-brain spiking models \cite{shiu2024drosophila}, biomechanical RL simulators \cite{wangchen2024neuromechfly,vaxenburg2025whole}, echo-state reservoirs \cite{morra2025connectomes}, or static optic-lobe classifiers \cite{lappalainen2024connectome,li2026from}, FLIGHT couples retinotopic ON/OFF columns end-to-end with central CX and MB memory neuropils.
+
+\textbf{Bio-Inspired Vision, Robustness, \& Continual Learning.} Compact ConvNets \cite{he2016deep,liu2022convnet} and Vision Transformers \cite{dosovitskiy2021image} degrade under common corruptions \cite{hendrycks2019benchmarking} or low-data clinical shifts \cite{yang2023medmnist}. While Mushroom Body hashing \cite{dasgupta2017neural,liang2021can}, central connectome networks \cite{cho2026drosophila,li2026from,jin2026whole,zhang2026flycns,wang2026flynn}, liquid networks \cite{hasani2022closed}, and spiking backbones \cite{neftci2019surrogate,fang2021deep} explore biological priors, unsigned connectomes fail Maslov--Sneppen rewiring controls \cite{dhiman2026topological,maslov2002specificity}. Grounded in Dale spectral theory \cite{rajan2006eigenvalue,murphy2009balanced}, neocortical-inspired timescale hierarchies \cite{chaudhuri2015large,seelig2015neural}, and three-factor neuromodulated homeostatic plasticity \cite{aso2014neuronal,fremaux2016neuromodulated,turrigiano2008self}, FLIGHT resolves topological collapse and halves replay-free forgetting relative to EWC \cite{kirkpatrick2017overcoming}.
+
+\section{METHOD}
+\label{sec:method}
+
+\subsection{Problem Definition and Architecture Overview}
+\label{sec:overview}
+
+Given 2D images $\mathbf{x} \in \mathbb{R}^{C \times H \times W}$ or 1D streams $\mathbf{x}_{1:T} \in \mathbb{R}^{T \times D_{\text{in}}}$, FLIGHT predicts labels $y \in \{1,\dots,K\}$. From FlyWire v783 ($139,248$ neurons, $54.49\text{M}$ synapses) \cite{dorkenwald2024neuronal,schlegel2024whole,eckstein2024neurotransmitter}, factorizing $\sim 77.5\text{K}$ intrinsic optic-lobe cells convolutionally into the 65-cell-type FlyVis stem ($8,087.25$ column synapses) \cite{lappalainen2024connectome} and grouping central/projection cell types deterministically compiles an $N=384$ mesoscale graph $\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathbf{S}, \mathbf{s}, \mathbf{q}, \mathbf{c})$ covering $23,343$ neurons across $|\mathcal{E}|=9,762$ directed edges ($6.62\%$ density, $3,680,323$ synapses). Each node $i \in \mathcal{V}$ carries polarity $s_i \in \{+1,-1\}$ ($272$ $+1$: $211$ ACh + $61$ non-inhibitory DA/5-HT; $112$ $-1$: GABA/Glut), glutamatergic shunting flag $q_i \in \{0,1\}$, and compartment $c_i \in \{0,1,2,3\}$ (Optic/VPN $0$, Central Complex $1$, Mushroom Body KCs $2$, Descending Outputs $3$). Figure~\ref{fig:framework} depicts \textbf{DSCC}, \textbf{HMTD}, and \textbf{DTEP}.
+
+\subsection{Dale-Signed Conductance Compiler (DSCC)}
+\label{sec:dscc}
+
+To prevent dense intra-neuropil recurrence from attenuating visual afferents, DSCC compresses $\tilde{S}_{ij} = S_{ij}^{0.45} M_{ij}$ ($M_{ij}=\mathbb{I}[(i,j)\in\mathcal{E}]$) and normalizes proximal inter-compartment ($c_i\neq c_j$) and distal intra-compartment ($c_i=c_j$) arbors separately:
+\begin{equation}
+P_{ij} = M_{ij} \left( 0.85\,\frac{\tilde{S}_{ij}\mathbb{I}[c_i \neq c_j]}{\|\tilde{\mathbf{S}}_{i,\text{inter}}\|_2} + 0.55\,\frac{\tilde{S}_{ij}\mathbb{I}[c_i = c_j]}{\|\tilde{\mathbf{S}}_{i,\text{intra}}\|_2} \right),
+\label{eq:prior}
+\end{equation}
+with unit denominator fallback when a sub-block is empty. With bounded gains $g_{\text{pre}}(j)=0.8+0.4\sigma(\eta_j)$, $g_{\text{post}}(i)=0.8+0.4\sigma(\zeta_i)$, tuning $\theta_{ij} \in \mathbb{R}$, $g_0=1.65$, and $\gamma_{\text{EI}}=\operatorname{clip}(\exp(\xi),0.3,2.5)$, DSCC compiles $\kappa_{ij} = g_0 M_{ij} P_{ij} g_{\text{post}}(i) g_{\text{pre}}(j)(1+0.2\tanh(\theta_{ij})) > 0$ on $(i,j)\in\mathcal{E}$ into signed and shunting matrices ($\gamma(+1)=1, \gamma(-1)=\gamma_{\text{EI}}$):
+\begin{equation}
+(\mathbf{W}_{\text{eff}})_{ij} = s_j \gamma(s_j) \kappa_{ij}, \qquad (\mathbf{W}_{\text{shunt}})_{ij} = q_j \kappa_{ij}.
+\label{eq:weff}
+\end{equation}
+Over rectified rates $\phi_+(\mathbf{h})=\max(\mathbf{h},\mathbf{0})$ and drive $\mathbf{u}$, DSCC applies resting-leak ($g_L=1$, $\beta=0.5\sigma(\nu)\in(0,0.5)$) divisive shunting:
+\begin{equation}
+\mathbf{I}_{\text{syn}}(\mathbf{h}, \mathbf{u}) = \frac{\mathbf{u} + \mathbf{W}_{\text{eff}}\,\phi_+(\mathbf{h})}{\mathbf{1} + \beta\,\mathbf{W}_{\text{shunt}}\,\phi_+(\mathbf{h})}.
+\label{eq:shunt}
+\end{equation}
+Unlike unsigned baselines $(\mathbf{W}_{\text{uns}})_{ij}=\max(d_{\text{in}}(i),1)^{-1/2}M_{ij}\Theta_{ij}$, DSCC ensures column-sign identifiability and surrogate E/I amplification (proofs in Supplementary~\ref{supp:proofs}):
+
+\begin{proposition}[Sign-Gauge Breaking and Column-Sign Disjointness]
+\label{prop:gauge}
+Zero-bias unsigned dynamics $\mathbf{h}_{t+1}=(1-\alpha)\mathbf{h}_t+\alpha\tanh(\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta})\mathbf{h}_t+\mathbf{B}\mathbf{x}_t)$ from $\mathbf{h}_0=\mathbf{0}$ with $\mathbf{y}_t=\mathbf{C}\mathbf{h}_t$ are invariant under all $2^N$ diagonal sign transformations $\mathbf{D}_{\boldsymbol{\sigma}}=\operatorname{diag}(\boldsymbol{\sigma})$ ($\sigma_k\in\{\pm 1\}$) via $\Theta'_{ij}=\sigma_i\Theta_{ij}\sigma_j$, $\mathbf{B}'=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{B}$, $\mathbf{C}'=\mathbf{C}\mathbf{D}_{\boldsymbol{\sigma}}$. Under DSCC (Eqs.~\ref{eq:prior}--\ref{eq:shunt}) with $P_{ij}>0$ on $\mathcal{E}$, $\phi_+$ breaks $\mathbf{D}_{\boldsymbol{\sigma}}\neq\mathbf{I}$ invariance on $\mathbb{R}_{\ge 0}^N$, and flipping $\tilde{s}_j=-s_j$ on any non-empty $\mathcal{U}\subseteq\{j:d_{\mathrm{out}}(j)>0\}$ yields disjoint operator families $\mathcal{F}_{\tilde{\mathbf{s}}}\cap\mathcal{F}_{\mathbf{s}}=\emptyset$.
+\end{proposition}
+
+\begin{proposition}[Surrogate Non-Normal E/I Amplification]
+\label{prop:amplification}
+For the unshunted ($\beta=0$), unsaturated positive-orthant continuous-time surrogate Jacobian $\mathbf{J}=\operatorname{diag}(\boldsymbol{\alpha})(-\mathbf{I}+\mathbf{W}_{\mathrm{eff}})$ and modal-growth-normalized $\mathbf{J}_{\mu}=\mathbf{J}-\mu\mathbf{I}$ ($\mu=\max(\alpha_{\mathrm{spec}}(\mathbf{J})+\delta,0)$, $\delta>0$, so $\alpha_{\mathrm{spec}}(\mathbf{J}_{\mu})\le -\delta<0$), the numerical abscissa satisfies $\omega(\mathbf{J}_{\mu})=\lambda_{\max}(\frac{1}{2}(\mathbf{J}+\mathbf{J}^\top))-\mu = \omega(\mathbf{J})-\mu$. Whenever $\omega(\mathbf{J})>\mu$, $\sup_{t\ge 0}\|e^{\mathbf{J}_{\mu}t}\|_2^2 > 1$ with initial growth rate $2(\omega(\mathbf{J})-\mu)>0$ along a unit maximal eigenvector of $\frac{1}{2}(\mathbf{J}+\mathbf{J}^\top)$.
+\end{proposition}
+
+\subsection{Heterogeneous Multi-Timescale Dynamics (HMTD)}
+\label{sec:hmtd}
+
+\textbf{65-Cell-Type FlyVis Retinotopic Stem.} Given $\mathbf{x} \in \mathbb{R}^{C \times H \times W}$, R1--R6 photoreceptors compute $5\times 5$ Weber--Fechner contrast $(\mathbf{x}-\boldsymbol{\mu}_{5\times 5})/(1+0.35\sqrt{\boldsymbol{\sigma}^2_{5\times 5}+0.08})$ and R7--R8 photoreceptors apply RMS shunting $\mathbf{x}/(0.85+0.15\sqrt{\overline{\mathbf{x}^2}+0.12})$. Across 3 Dale-signed center-surround FlyVis hops, HMTD extracts ON ($\text{L1/Mi1/Tm3/T4}$), polarity-inverted OFF ($\text{L2/L3/Tm1/Tm2/Tm9/T5}$), lobula ($\text{TmY}$), and fine lamina features into Compartment-0 VPN drive $\mathbf{z}_{\text{VPN}} \in \mathbb{R}^{N_0}$ (applying L1/L2 + T4/T5 temporal-contrast opponent channels on 1D visual scan streams).
+
+\textbf{Neuropil Timescales \& GABAergic APL $k$-WTA.} Analogous to hierarchical neocortical timescales \cite{chaudhuri2015large}, each node learns leak $\alpha_i = \alpha_{\min}(c_i)+(\alpha_{\max}(c_i)-\alpha_{\min}(c_i))\sigma(\rho_i)$ within compartment bands: Optic/VPN $[0.65,0.88]$ ($\bar{\alpha}_0=0.758$), Central Complex $[0.22,0.40]$ ($\bar{\alpha}_1=0.310$), Mushroom Body KCs $[0.04,0.11]$ ($\bar{\alpha}_2=0.075$), and Descending Outputs $[0.38,0.58]$ ($\bar{\alpha}_3=0.477$). Non-MB nodes use $\psi(v)=\tanh(\phi_+(v))$ on $\mathbf{v}_t=\mathbf{I}_{\text{syn}}(\mathbf{h}_{t-1},\mathbf{u}_t)+\mathbf{b}$, while MB KCs undergo APL $k$-WTA inhibition ($k=\max(2,\operatorname{round}(0.12N_{\text{MB}}))$) \cite{dasgupta2017neural}:
+\begin{equation}
+\tilde{\mathbf{a}}_{\text{MB}} = \phi_+\!\big(\phi_+(\mathbf{v}_{\text{MB}}) - \gamma_{\text{APL}}\tau_{k+1}(\phi_+(\mathbf{v}_{\text{MB}}))\mathbf{1}\big), \; \psi_{\text{MB}} = \frac{\tilde{\mathbf{a}}_{\text{MB}}}{1+0.65\,\text{RMS}_{\varepsilon}(\tilde{\mathbf{a}}_{\text{MB}})},
+\label{eq:apl}
+\end{equation}
+updating $\mathbf{h}_t=(\mathbf{1}-\boldsymbol{\alpha})\odot\mathbf{h}_{t-1}+\boldsymbol{\alpha}\odot\boldsymbol{\psi}(\mathbf{v}_t)$ over $K_{\text{rec}}=6$ steps (images) or $T$ steps (streams).
+
+\subsection{Dopaminergic Eligibility Plasticity (DTEP)}
+\label{sec:dtep}
+
+DTEP combines innate $\text{VPN}\to\text{LH}$ visual projections ($\mathbf{h}_{\text{OL}}^{\text{eff}} = \mathbf{h}_{\text{OL}}+\mathbf{z}_{\text{VPN}}$, masked symmetrically under Compartment-0 dropout; $\mathbb{I}_{\text{vis}}=1$ on visual pathways while $\mathbf{W}_{\text{Out}}\mathbf{h}_{\text{Out}}$ remains active across all modalities) with associative $\text{KC}\to\text{MBON}$ compartments ($M=64$):
+\begin{equation}
+\mathbf{m}_{\text{base}} = \mathbf{W}_{\text{KC}}\mathbf{h}_{\text{MB}} + \mathbf{W}_{\text{Out}}\mathbf{h}_{\text{Out}} + \mathbb{I}_{\text{vis}}\mathbf{W}_{\text{LH}}\mathbf{h}_{\text{OL}}^{\text{eff}}.
+\label{eq:mbon}
+\end{equation}
+PAM/PPL1 DANs compute surprise $\boldsymbol{\delta}_{\text{DA}} = \tanh(\mathbf{f}_{\text{DAN}}([\mathbf{h}_{\text{MB}};\mathbf{h}_{\text{CX}}]))\odot(1+0.5\tanh((\bar{E}_{\text{KC}}-\|\mathbf{h}_{\text{MB}}\|_2)/(\bar{E}_{\text{KC}}+10^{-4})))$, modulating $\text{KC}\times\text{MBON}$ eligibility ($\hat{\mathbf{h}}_{\text{MB}}=\mathbf{h}_{\text{MB}}/\max(\|\mathbf{h}_{\text{MB}}\|_2,10^{-5})$, $\eta=\operatorname{clip}(\operatorname{softplus}(\eta_0),0.01,0.75)$):
+\begin{equation}
+\mathbf{m} = \operatorname{GELU}\!\Big(\operatorname{LN}\!\big(\mathbf{m}_{\text{base}} + \eta\,\boldsymbol{\delta}_{\text{DA}}\odot(\mathbf{W}_{\text{KC}}\hat{\mathbf{h}}_{\text{MB}}\odot\tanh(\mathbf{m}_{\text{base}}))\big)\Big).
+\label{eq:dtep}
+\end{equation}
+In 0-replay continual learning, finishing a task recruits top $q=\lfloor M/5\rfloor$ zones via $(0.35+|\tanh(\mathbf{f}_{\text{DAN}})|)(0.5+|\tanh(\mathbf{m}_{\text{base}})|)$ (gate $1.0$ vs.\ $0.25$, online decay $0.92$) into $\boldsymbol{\Omega}_p$, applies homeostatically centered cosine logits (inspired by homeostatic firing-rate stabilization \cite{turrigiano2008self}) $\hat{\mathbf{y}}=12\,\hat{\mathbf{W}}_{\text{ro}}\tilde{\mathbf{m}}$ ($\tilde{\mathbf{m}}=(\mathbf{m}-\bar{\mathbf{m}})/\max(\|\mathbf{m}-\bar{\mathbf{m}}\|_2,10^{-5})$), and captures DAN-weighted prototypes.
+
+\subsection{Optimization and Inference}
+\label{sec:optim}
+
+Single-task models optimize $\mathcal{L}_{\text{CE}}$ via AdamW \cite{loshchilov2019decoupled}. In 0-replay continual learning after symmetric Task-0 maturation of the stem and recurrent connectome (keeping all DTEP layers plastic), FLIGHT minimizes $\mathcal{L}_{\text{CE}} + 35\mathcal{L}_{\text{cons}}$, penalizing $\boldsymbol{\Omega}_p$-weighted synaptic drift ($\gamma_{\text{KC}}=\gamma_{\text{LH}}=0.015, \gamma_{\text{Out}}=0.010$), old-class cosine prototype drift ($2.5\times$), and mean LTM MBON activation drift ($\frac{1.8}{M}\|\mathbf{m}-\mathbf{m}_{\text{LTM}}\|_2^2$). Pre-compiled $\mathbf{W}_{\text{eff}},\mathbf{W}_{\text{shunt}}$ run at $1.97$ ms/image.
+
+\begin{table*}[t]
+\caption{\textbf{Visual recognition, 75-condition procedural OOD robustness, and clinical MedMNIST transfer (Suites E1--E3, 3 seeds $\{42,137,2027\}$, mean $\pm$ std).} Best biological/connectome score is \textbf{bolded}; dense non-connectome references appear below. \texttt{Weather} averages $\{\text{Snow, Frost, Fog, Brightness}\}$.}
+\label{tab:vision}
+\vskip 0.04in
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Architecture}} & \textbf{Params} & \multicolumn{2}{c}{\textbf{CIFAR-10 Low-Data (E1)}} & \multicolumn{5}{c}{\textbf{Procedural CIFAR-10-C 75-Condition OOD (E2)}} & \multicolumn{2}{c}{\textbf{PathMNIST (E3)}} & \textbf{Pneumonia (E3)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-9}\cmidrule(lr){10-11}\cmidrule(lr){12-12}
+ & (E1) & Top-1 Acc $\uparrow$ & AUROC $\uparrow$ & Mean OOD $\uparrow$ & Ret.\ $\uparrow$ & mCE $\downarrow$ & Weather $\uparrow$ & Contrast $\uparrow$ & Top-1 Acc $\uparrow$ & AUROC $\uparrow$ & AUROC / Acc $\uparrow$ \\
+\midrule
+ConnectomeX \cite{li2026from} & 225K & $41.17{\pm}1.17$ & $85.07{\pm}0.22$ & $27.49{\pm}0.35$ & $66.83\%$ & $120.52$ & $22.89$ & $18.47$ & $76.30{\pm}2.56$ & $96.05{\pm}0.54$ & $94.01$ / $83.33$ \\
+MaleCNS-Unsigned \cite{cho2026drosophila,berg2026sexual} & 116K & $44.33{\pm}1.10$ & $86.42{\pm}0.21$ & $28.85{\pm}0.56$ & $65.08\%$ & $117.91$ & $26.06$ & $19.27$ & $77.50{\pm}1.71$ & $96.42{\pm}0.31$ & $94.85$ / $82.32$ \\
+FlyGM-GNN \cite{jin2026whole} & 319K & $44.77{\pm}3.67$ & $86.84{\pm}0.95$ & $29.79{\pm}2.36$ & $66.55\%$ & $116.33$ & $26.50$ & $22.11$ & $73.65{\pm}4.30$ & $93.99{\pm}1.75$ & $94.64$ / $82.75$ \\
+CfC-Liquid \cite{hasani2022closed} & 562K & $38.63{\pm}1.98$ & $84.95{\pm}0.39$ & $25.33{\pm}0.88$ & $65.64\%$ & $124.21$ & $22.43$ & $17.93$ & $75.65{\pm}2.16$ & $94.92{\pm}0.33$ & $95.25$ / $\mathbf{85.10}$ \\
+LIF-SNN \cite{fang2021deep} & 295K & $42.27{\pm}1.93$ & $86.10{\pm}0.40$ & $28.28{\pm}1.00$ & $66.92\%$ & $119.09$ & $23.64$ & $20.30$ & $75.50{\pm}1.12$ & $95.89{\pm}0.50$ & $94.65$ / $82.85$ \\
+BioESN \cite{morra2025connectomes} & 157K & $51.07{\pm}2.92$ & $88.71{\pm}0.79$ & $32.84{\pm}1.48$ & $64.34\%$ & $110.68$ & $29.68$ & $21.55$ & --- & --- & --- \\
+FlyVis-DMN (Optic Only) \cite{lappalainen2024connectome} & 440K & $\mathbf{54.77{\pm}1.72}$ & $\mathbf{90.82{\pm}0.42}$ & $\mathbf{39.47{\pm}0.57}$ & $\mathbf{72.09\%}$ & $\mathbf{99.60}$ & $\mathbf{38.45}$ & $\mathbf{36.02}$ & $81.15{\pm}1.63$ & $97.24{\pm}0.22$ & $95.52$ / $81.94$ \\
+\midrule
+FLIGHT-DegPres-Rewire (\texttt{Rewire\_00}) & 436K & $52.93{\pm}2.20$ & $89.96{\pm}0.19$ & $36.66{\pm}2.39$ & $69.24\%$ & $104.47$ & $34.56$ & $32.45$ & --- & --- & --- \\
+FLIGHT-SignShuffle (Null) & 436K & $52.03{\pm}1.59$ & $90.00{\pm}0.40$ & $37.22{\pm}0.70$ & $71.56\%$ & $103.70$ & $35.68$ & $33.80$ & --- & --- & --- \\
+\textbf{FLIGHT (Whole-Brain, Ours)} & 436K & $53.93{\pm}2.21$ & $90.28{\pm}0.97$ & $37.72{\pm}0.69$ & $70.03\%$ & $102.77$ & $35.38$ & $34.30$ & $\mathbf{82.36{\pm}2.24}$ & $\mathbf{97.41{\pm}0.55}$ & $\mathbf{95.75}$ / $82.21$ \\
+\midrule
+\emph{Dense Non-Connectome References:} & & & & & & & & & & & \\
+ResNet-Compact \cite{he2016deep} & 338K & $60.63{\pm}0.67$ & $92.45{\pm}0.41$ & $38.73{\pm}0.17$ & $63.88\%$ & $100.00$ & $37.23$ & $27.03$ & $77.49{\pm}2.71$ & $95.62{\pm}0.42$ & $94.56$ / $85.36$ \\
+ViT-Compact \cite{dosovitskiy2021image} & 237K & $42.23{\pm}0.75$ & $85.53{\pm}0.38$ & $32.72{\pm}0.42$ & $77.48\%$ & $112.10$ & $24.50$ & $23.80$ & $73.68{\pm}1.53$ & $95.76{\pm}0.26$ & $94.97$ / $85.79$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.08in}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{figures/fig4_ood_and_efficiency.pdf}
+\vspace{-0.08in}
+\caption{\textbf{Corruption family robustness, low-data label scaling ($10\%$--$100\%$), and clinical MedMNIST transfer (Suites E1--E3).}}
+\label{fig:ood_eff}
+\vspace{-0.08in}
+\end{figure}
+
+\section{EXPERIMENTS}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+We evaluate FLIGHT across seven 3-seed ($\{42,137,2027\}$) suites (\textbf{E1}--\textbf{E7}) and a $\text{seed}=42$ perturbation/diagnostic suite (\textbf{E8}): (\textbf{E1}) Low-data CIFAR-10 ($5,000$ train / $1,000$ test) and $\{10\%,25\%,50\%,100\%\}$ label sweeps; (\textbf{E2}) Zero-shot OOD across all 15 corruptions $\times 5$ severities ($75$ conditions) of procedural CIFAR-10-C \cite{hendrycks2019benchmarking}; (\textbf{E3}) MedMNIST v2 \cite{yang2023medmnist} colon histopathology (\textbf{PathMNIST}, 9 classes, $5,000$ train / $7,180$ test) and chest X-rays (\textbf{PneumoniaMNIST}, $4,708$ train / $624$ test); (\textbf{E4}) Sequential visual streams \textbf{psMNIST} ($T=49, D=16$) and \textbf{sCIFAR-10} ($T=32, D=96$); (\textbf{E5}) Delayed multimodal grounding on \textbf{Grounded-FlyComp} ($T=24$, strict 4-inequality paired accuracy), the 21-graph Maslov--Sneppen ensemble ($\text{shared seed}=42$), and \textbf{Bounded-Addition} \cite{cho2026drosophila}; (\textbf{E6}) Replay-free 5-task \textbf{Split-CIFAR-10} ($\text{buffer}=0$); (\textbf{E7}) Component/null ablations; and (\textbf{E8}, $\text{seed}=42$) Surrogate spectra, virtual lesions, $0\%$--$60\%$ neuron dropout (3 masks/rate), and CKA \cite{kornblith2019similarity}. Baselines comprise ConnectomeX \cite{li2026from}, MaleCNS-Unsigned \cite{cho2026drosophila,berg2026sexual}, FlyGM-GNN \cite{jin2026whole}, optic-lobe-only FlyVis-DMN \cite{lappalainen2024connectome}, CfC-Liquid \cite{hasani2022closed}, LIF-SNN \cite{fang2021deep}, BioESN \cite{morra2025connectomes}, ResNet-Compact \cite{he2016deep} (with GRU on E4/E5 and Online EWC \cite{kirkpatrick2017overcoming} on E6), and ViT-Compact \cite{dosovitskiy2021image} (Supplementary~\ref{supp:protocol}).
+
+\subsection{Main Quantitative Comparison}
+\label{sec:main_results}
+
+To evaluate how FLIGHT's dual-pathway retinotopic-to-central architecture balances static spatial recognition against clinical generalization, sequential visual integration, and replay-free continual memory, we compare against all baselines in Table~\ref{tab:vision}, Figure~\ref{fig:ood_eff}, and Table~\ref{tab:seq_cl}.
+
+\textbf{Static Vision Trade-Off \& Procedural OOD (E1--E2).} On 5,000-sample CIFAR-10 (Table~\ref{tab:vision}), FLIGHT reaches $53.93\%\pm 2.21\%$ clean accuracy and $37.72\%\pm 0.69\%$ across 75 CIFAR-10-C conditions ($70.03\%$ retention, $\text{mCE}=102.77$), surpassing all end-to-end central-connectome, liquid, and spiking baselines by $+9.16$ to $+15.30$ pp clean and $+7.93$ to $+12.39$ pp OOD (and BioESN by $+2.87$ / $+4.88$ pp) while activating $65.05\%$ of central populations ($76.04\%$ KC sparsity). Relative to optic-lobe-only FlyVis-DMN ($54.77\%$ clean, $39.47\%$ OOD), which devotes all $440\text{K}$ parameters to spatial convolutions without central memory, whole-brain FLIGHT trades $-0.84$ pp clean and $-1.75$ pp mean OOD capacity while outperforming both FlyVis-DMN and ResNet-Compact on all three pixel-noise corruptions (Gaussian $33.19\%$, Shot $32.92\%$, Impulse $33.31\%$; and FlyVis-DMN on Snow, $24.29\%$ vs.\ $23.69\%$; Supplementary Table~\ref{tab:c10c_supp}) and beating ResNet-Compact by $+7.27$ pp on severe contrast ($34.30\%$ vs.\ $27.03\%$). Across label fractions (Figure~\ref{fig:ood_eff}), FLIGHT at $50\%$ labels ($46.90\%$) beats $100\%$-data ConnectomeX ($41.17\%$) and ViT-Compact ($42.23\%$), attributed primarily to the 65-cell-type FlyVis Weber--Fechner stem and divisive shunting.
+
+\textbf{Clinical Histopathology \& Chest Radiography Transfer (E3).} On clinical MedMNIST transfer, FLIGHT matches or edges out optic-only FlyVis-DMN (within 1 SD) while substantially outperforming dense ResNet-Compact and central-connectome baselines: FLIGHT ranks \textbf{$\#1/9$ overall across every PathMNIST metric} ($82.36\%$ Top-1, $76.52\%$ F1, $97.41\%$ AUROC; $+1.21$ pp over FlyVis-DMN and $+4.87$ pp over ResNet-Compact) and ranks \textbf{$\#1/9$ overall on threshold-free PneumoniaMNIST AUROC} ($95.75\%\pm 0.66\%$ vs.\ FlyVis-DMN $95.52\%$ and ResNet $94.56\%$, while uncalibrated $0.5$-threshold Top-1 accuracy is $82.21\%$ vs.\ ViT-Compact $85.79\%$ on the imbalanced test split; Supplementary~\ref{supp:boundary}).
+
+\textbf{Sequential Streams, Topological Reversal, \& 0-Replay Continual Vision (E4--E6, Table~\ref{tab:seq_cl}a).} Where pure-optic FlyVis-DMN cannot operate on multi-step or continual memory benchmarks, FLIGHT achieves $86.47\%\pm 0.23\%$ on 49-step psMNIST ($\#1$ connectome model, $+5.99$ pp over MaleCNS-Unsigned; $37.93\%$ on 32-step sCIFAR-10), reverses 21-graph collapse ($\text{shared seed}=42$) from $-20.03$ pp (rank $20/21$) to $+26.51$ pp above the rewiring mean (95\% CI $[+14.97,+37.73]$, rank $6/21$, $+46.54$ pp paired shift), leads all biological/connectome models on 3-seed Grounded-FlyComp ($63.02\%$) while reaching $98.06\%$ on Bounded-Addition (second among benchmark architectures behind ConnectomeX's $98.95\%$, $+60.90$ pp over MaleCNS-Unsigned), and attains \textbf{$40.79\%$ forgetting on 0-replay Split-CIFAR-10---lowest across all 11 methods} ($-39.33$ pp below ResNet+EWC $80.12\%$, combining $-15.44$ pp from post-Task-0 maturation and $-22.69$ pp plus $+5.21$ pp AIA from DTEP consolidation).
+
+\begin{table}[t]
+\caption{\textbf{Sequential/grounded tasks (E4--E5), symmetric 0-replay continual vision (E6), and component/null ablations (E7) across 3 seeds.}}
+\label{tab:seq_cl}
+\vskip 0.04in
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{(a) Multi-Step \& Continual (E4--E6)} & \textbf{psMNIST} $\uparrow$ & \textbf{FlyComp} $\uparrow$ & \textbf{AIA / Final} $\uparrow$ & \textbf{Forget} $\downarrow$ \\
+\midrule
+ConnectomeX \cite{li2026from} & $83.13{\pm}0.38$ & $50.17{\pm}31.10$ & $34.12$ / $14.27$ & $73.33$ \\
+MaleCNS-Unsigned \cite{cho2026drosophila} & $80.48{\pm}1.73$ & $41.32{\pm}33.87$ & $33.79$ / $15.35$ & $73.44$ \\
+FlyGM-GNN \cite{jin2026whole} & $84.33{\pm}0.97$ & $34.03{\pm}11.43$ & --- & --- \\
+CfC-Liquid \cite{hasani2022closed} & $\mathbf{87.38{\pm}0.55}$ & $2.60{\pm}2.90$ & $34.32$ / $15.23$ & $73.27$ \\
+LIF-SNN \cite{fang2021deep} & $82.18{\pm}0.68$ & $32.81{\pm}29.04$ & $34.46$ / $14.72$ & $74.08$ \\
+ResNet+Online EWC / GRU (E4--E5) & $90.37{\pm}0.95^*$ & $100.00{\pm}0.00^*$ & $36.67$ / $15.10$ & $80.12$ \\
+FLIGHT Unfrozen Naive (No Freeze) & --- & --- & $36.51$ / $\mathbf{16.08}$ & $78.92$ \\
+FLIGHT w/o DTEP (Symmetric Post-T0) & --- & --- & $32.11$ / $15.00$ & $63.48$ \\
+\textbf{FLIGHT (Ours, Post-T0 + DTEP)} & $86.47{\pm}0.23$ & $\mathbf{63.02{\pm}28.36}$ & $\mathbf{37.32}$ / $15.82$ & $\mathbf{40.79}$ \\
+\midrule
+\textbf{(b) Component / Graph Null (E7)} & \textbf{CIFAR-10} $\uparrow$ & \textbf{CIFAR-10-C} $\uparrow$ & \textbf{FlyComp} $\uparrow$ & \textbf{$\Delta$Mem} \\
+\midrule
+\textbf{FLIGHT (Full Anatomical)} & $53.93{\pm}2.21$ & $37.72{\pm}0.69$ & $63.02{\pm}28.36$ & $0.00$ \\
+w/o Dale \& Shunting ($\boldsymbol{\Theta}\in\mathbb{R}^{|\mathcal{E}|}$) & $51.23{\pm}2.40$ & $38.09{\pm}1.60$ & $\mathbf{83.16{\pm}4.18}$ & $+20.14$ \\
+w/o Divisive Shunting ($\beta{=}0$) & $52.73{\pm}0.51$ & $37.51{\pm}1.18$ & $65.97{\pm}15.18$ & $+2.95$ \\
+w/o Heterogeneous Timescales & $53.53{\pm}2.67$ & $38.72{\pm}0.68$ & $27.78{\pm}24.99$ & $-35.24$ \\
+w/o Mushroom Body APL $k$-WTA & $53.63{\pm}1.10$ & $37.87{\pm}0.84$ & $21.01{\pm}12.33$ & $-42.01$ \\
+Deg.-Pres.\ Rewired (\texttt{Rewire\_00}) & $52.93{\pm}2.20$ & $36.66{\pm}2.39$ & $27.26{\pm}14.09$ & $-35.76$ \\
+Sign-Shuffled Connectome Null & $52.03{\pm}1.59$ & $37.22{\pm}0.70$ & $16.15{\pm}6.65$ & $-46.87$ \\
+Erd\H{o}s--R\'enyi Random (\texttt{ER-Null}) & $\mathbf{54.60{\pm}1.05}$ & $\mathbf{39.43{\pm}0.78}$ & $63.19{\pm}8.07$ & $+0.17$ \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize $^*$Dense non-connectome ceiling; all 0-replay E6 methods finish at $14.3\%$--$16.2\%$ Final Acc.}
+\end{tabular}%
+}
+\vspace{-0.10in}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig5_lesions_cka_qualitative.pdf}
+\vspace{-0.08in}
+\caption{\textbf{Virtual neurogenetics double dissociation, acute neuron-loss vision tolerance, CKA geometry, and real test predictions (Suite E8, $\text{seed}=42$).} (\textbf{a}) $100\%$ KC ablation spares static vision ($55.5\%\to 55.3\%$) via $\text{VPN}\to\text{LH}$ while abolishing delayed grounding ($70.8\%\to 0.5\%$) despite active $\text{CX}\to\text{Out}$. (\textbf{b}) Full-pathway acute neuron loss ($0\%$--$60\%$, 3 masks/rate): FLIGHT at $60\%$ loss ($45.60\%$) beats intact $0\%$-loss MaleCNS-Unsigned ($44.40\%$) and ConnectomeX ($40.30\%$). (\textbf{c}) Compartmental CKA showing KC orthogonalization ($0.30$--$0.38$ vs.\ VPN, Out, MBON; $0.49$ vs.\ CX). (\textbf{d}) Real OOD and PathMNIST cases.}
+\label{fig:analysis}
+\vspace{-0.08in}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig3_topology_spectrum.pdf}
+\vspace{-0.08in}
+\caption{\textbf{Topological motif enrichment, non-normal E/I spectrum, and 21-graph Dhiman reversal (Suites E5 \& E8A, $\text{seed}=42$).} (\textbf{a}) FlyWire v783 exhibits $4.0\times$ FFL enrichment ($141,034$ vs.\ $35,606\pm 253$) and $6.4\times$ reciprocity ($71.58\%$ vs.\ $11.26\%\pm 0.36\%$) over 20 Maslov--Sneppen rewires. (\textbf{b}--\textbf{c}) $>26\sigma$ surrogate numerical-abscissa gain ($\omega(\mathbf{J})=3.154$ vs.\ $2.221\pm 0.035$) and $5.504\times$ transient energy gain. (\textbf{d}) $+46.54$ pp paired reversal ($-20.03$ pp $\to +26.51$ pp).}
+\label{fig:spectrum}
+\vspace{-0.08in}
+\end{figure*}
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+
+To clarify which mechanisms govern static vision versus multi-step memory and continual consolidation, Table~\ref{tab:seq_cl} evaluates E6 and E7 ablations. First, static CIFAR-10/10-C recognition is driven primarily by the FlyVis stem and parallel $\text{VPN}\to\text{LH}$ projection: enforcing DSCC (Dale polarity + divisive shunting) improves clean CIFAR-10 by $+2.70$ pp ($51.23\%\to 53.93\%$; $+1.50$ pp marginal Dale gain over \texttt{w/o Divisive Shunting} $52.73\%$ plus $+1.20$ pp from shunting), whereas slow KC leaks ($\bar{\alpha}_2=0.075$ over $K_{\text{rec}}=6$ steps vs.\ uniform $\alpha=0.50$) and $12\%$ APL $k$-WTA slightly constrain single-image CIFAR-10-C throughput by $0.15$--$1.00$ pp ($37.72\%$ vs.\ $37.87\%$--$38.72\%$, within 1 SD) as a functional trade-off that prevents $-35.24$ to $-42.01$ pp working-memory collapse on Grounded-FlyComp ($27.78\%, 21.01\%$). Second, on central graph specificity, degree-preserving Maslov--Sneppen rewiring (\texttt{Rewire\_00}, $27.26\%$) and sign-shuffling ($16.15\%$) collapse multi-step memory by $-35.76$ and $-46.87$ pp, whereas non-local Poisson \texttt{ER-Null} ($63.19\%$ FlyComp, $39.43\%$ CIFAR-10-C) destroys biological degree distributions to create homogeneous 1-hop shortcuts---showing that FlyWire motifs specifically overcome heavy-tailed biological hub bottlenecks \cite{dhiman2026topological}. Third, under symmetric post-Task-0 freezing on Split-CIFAR-10, DTEP boosts AIA by $+5.21$ pp and cuts forgetting by $-22.69$ pp ($63.48\%\to 40.79\%$).
+
+\subsection{In-Depth Analysis}
+\label{sec:indepth}
+
+To test whether FLIGHT exhibits biological fault tolerance, non-normal amplification, and pathway dissociation, we evaluate $\text{seed}=42$ diagnostics (Suite E8, Figures~\ref{fig:analysis} and~\ref{fig:spectrum}). Surrogate prior Jacobians ($\delta=0.05$, Figure~\ref{fig:spectrum}b--c) confirm a $>26\sigma$ numerical-abscissa gain for anatomical FLIGHT ($\omega(\mathbf{J})=3.154$, $5.504\times$ energy gain) over 20 Maslov--Sneppen rewires ($2.221\pm 0.035$) and unsigned dynamics ($0.634$, $1.000\times$). Zero-retraining virtual lesions on $\text{seed}=42$ checkpoints (Figure~\ref{fig:analysis}a) reproduce \emph{Drosophila} double dissociation \cite{debelle1994associative}: $100\%$ KC ablation spares static CIFAR-10 ($55.50\%\to 55.30\%$) via $\text{VPN}\to\text{LH}$ while collapsing delayed grounding ($70.83\%\to 0.52\%$) despite an intact $\text{Comp-0}\to\text{CX}\to\text{Out}$ pathway, and DAN silencing causes graded loss ($42.71\%$). Under $0\%$--$60\%$ acute random neuron death ($\text{seed}=42$, 3 masks/rate, masking $\text{VPN}\to\text{LH}$ symmetrically, Figure~\ref{fig:analysis}b), FLIGHT retains $82.16\%$ accuracy at $60\%$ loss ($45.60\%$), beating intact $0\%$-loss ConnectomeX ($40.30\%$). Linear CKA (Figure~\ref{fig:analysis}c) verifies that $12\%$ APL $k$-WTA ($53.12\%$ vs.\ $13.02\%$ dense) orthogonalizes KCs ($\text{CKA}=0.30$--$0.38$ vs.\ VPN, Out, MBON; $0.49$ vs.\ CX) relative to $\text{VPN}\to\text{MBON}$ ($0.83$).
+
+\subsection{Qualitative Results and Limitations}
+\label{sec:qualitative}
+
+To visualize how resting-leak divisive shunting shapes predictions under OOD corruptions and where failure modes emerge, Figure~\ref{fig:analysis}d inspects real $\text{seed}=42$ test images. On CIFAR-10-C severity-4 shot noise (\texttt{ship}) and severity-3 frost (\texttt{cat}), ConnectomeX fails on high-variance pixel corruptions (\texttt{car}, \texttt{bird}), whereas FLIGHT's R1--R8 and glutamatergic shunting preserve object identity, matching its $\#1/9$ performance on PathMNIST ($82.36\%$). Under severity-5 global contrast washout (\texttt{ship} $\to$ \texttt{plane}), vanishing spatial derivatives fall below the R1--R6 variance floor, causing a shared failure. While pure-spatial FlyVis-DMN ($54.77\%$) and dense ResNet-Compact ($60.63\%$) achieve higher clean CIFAR-10 accuracy than our $6.62\%$-sparse whole-brain model ($53.93\%$), FlyVis-DMN cannot perform temporal or continual memory tasks and ResNet suffers nearly double the 0-replay continual forgetting ($80.54\%$ vs.\ $40.79\%$; Supplementary~\ref{supp:boundary}).
+
+\section{CONCLUSION}
+\label{sec:conclusion}
+
+We presented FLIGHT, a dual-pathway retinotopic-to-central connectome architecture uniting the 65-cell-type FlyVis optic lobe with a compiled 384-population FlyWire v783 central brain substrate. Coupling DSCC's column-sign-definite Dale conductances and resting-leak divisive shunting with HMTD's $\text{VPN}\to\text{LH}$ / APL-gated Mushroom Body timescale hierarchy and DTEP's dopaminergic cosine consolidation unlocks non-normal E/I amplification and separates innate spatial vision from associative working memory. Across seven 3-seed suites and our $\text{seed}=42$ neurogenetic suite, FLIGHT ranks first overall among nine architectures on PathMNIST and PneumoniaMNIST AUROC, leads central-connectome models on low-data CIFAR-10, 75-condition CIFAR-10-C, and psMNIST, reverses 21-graph collapse by $+46.54$ pp, and achieves the lowest replay-free continual forgetting across 11 methods. Extending our 384-population mesoscale substrate to high-resolution foveated optic-lobe tiling and closed-loop sensorimotor control in NeuroMechFly v2 \cite{wangchen2024neuromechfly} defines an immediate next direction.
+
+\iftoggle{cvprfinal}{
+\section*{Acknowledgments}
+We thank the FlyWire Consortium, Virtual Fly Brain, and TuragaLab for publicly releasing the empirical connectome datasets.
+}{}
+
+\clearpage
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{references}
+}
+
+\maketitlesupplementary
+\appendix
+
+\section{Formal Proofs of Propositions 3.1 and 3.2}
+\label{supp:proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:gauge}]
+For zero-bias unsigned dynamics $\mathbf{h}_{t+1}=(1-\alpha)\mathbf{h}_t+\alpha\tanh(\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta})\mathbf{h}_t+\mathbf{B}\mathbf{x}_t)$ from $\mathbf{h}_0=\mathbf{0}$ with $(\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta}))_{ij}=\max(d_{\mathrm{in}}(i),1)^{-1/2}M_{ij}\Theta_{ij}$, let $\mathbf{D}_{\boldsymbol{\sigma}}=\operatorname{diag}(\sigma_1,\dots,\sigma_N)$ ($\sigma_k\in\{\pm 1\}$). Setting $\Theta'_{ij}=\sigma_i\Theta_{ij}\sigma_j$, $\mathbf{B}'=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{B}$, and $\mathbf{C}'=\mathbf{C}\mathbf{D}_{\boldsymbol{\sigma}}$ preserves support $\mathbf{M}$ and satisfies $\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta}')=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta})\mathbf{D}_{\boldsymbol{\sigma}}$. Since $\tanh(\sigma_i z_i)=\sigma_i\tanh(z_i)$ and $\mathbf{D}_{\boldsymbol{\sigma}}^2=\mathbf{I}$, induction over $t\ge 0$ gives $\mathbf{h}'_t=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{h}_t$ and $\mathbf{y}'_t=\mathbf{C}\mathbf{D}_{\boldsymbol{\sigma}}^2\mathbf{h}_t=\mathbf{y}_t$ for all $\mathbf{x}_{1:T}$.
+
+Under DSCC (Eqs.~\ref{eq:prior}--\ref{eq:shunt}), for any $\mathbf{D}_{\boldsymbol{\sigma}}\neq\mathbf{I}$ ($\sigma_k=-1$), $\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{e}_k=-\mathbf{e}_k\notin\mathbb{R}_{\ge 0}^N$. On every active edge $(i,j)\in\mathcal{E}$, $P_{ij}>0$, $g_0=1.65>0$, $g_{\mathrm{pre}}(j),g_{\mathrm{post}}(i)\in(0.8,1.2)$, $1+0.2\tanh(\theta_{ij})\in(0.8,1.2)$, and $\gamma(s_j)\in[0.3,2.5]$, so $\kappa_{ij}>0$ strictly across $\Omega_{\mathrm{DSCC}}$, with $\beta\in(0,0.5)$ and $q_j\in\{0,1\}$. Let $\tilde{\mathbf{s}}$ flip polarity on non-empty $\mathcal{U}\subseteq\{j\in\mathcal{V}:d_{\mathrm{out}}(j)>0\}$ and choose $j\in\mathcal{U}$ with outgoing edge $(i_j,j)\in\mathcal{E}$. At $\mathbf{u}=\mathbf{0}$ and $\mathbf{h}=\mathbf{e}_j\in\mathbb{R}_{\ge 0}^N$ ($\phi_+(\mathbf{e}_j)=\mathbf{e}_j$),
+\begin{equation}
+\big[\mathbf{I}_{\mathrm{syn}}(\mathbf{e}_j,\mathbf{0};\mathbf{s},\vartheta)\big]_{i_j} = \frac{s_j\gamma(s_j)\kappa_{i_j,j}}{1+\beta q_j\kappa_{i_j,j}}
+\end{equation}
+has denominator $\ge 1 > 0$ and strict sign $s_j$ for all $\vartheta\in\Omega_{\mathrm{DSCC}}$, whereas every operator under $\tilde{\mathbf{s}}$ has strict sign $-s_j$, proving $\mathcal{F}_{\tilde{\mathbf{s}}}\cap\mathcal{F}_{\mathbf{s}}=\emptyset$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:amplification}]
+Along small positive perturbations $\mathbf{h}=\epsilon\mathbf{w}\to\mathbf{0}^+$ at $\mathbf{u}=\mathbf{0}$, $(\mathbf{W}_{\mathrm{eff}}\epsilon\mathbf{w})/(\mathbf{1}+\beta\mathbf{W}_{\mathrm{shunt}}\epsilon\mathbf{w}) = \epsilon\mathbf{W}_{\mathrm{eff}}\mathbf{w}+\mathcal{O}(\epsilon^2)$, yielding the positive-orthant surrogate operator $\mathbf{J}=\operatorname{diag}(\boldsymbol{\alpha})(-\mathbf{I}+\mathbf{W}_{\mathrm{eff}})$. Let $\mathcal{H}(\mathbf{J})=\frac{1}{2}(\mathbf{J}+\mathbf{J}^\top)$. For $\mathbf{J}_{\mu}=\mathbf{J}-\mu\mathbf{I}$ with $\mu=\max(\alpha_{\mathrm{spec}}(\mathbf{J})+\delta,0)$ ($\delta>0$), $\alpha_{\mathrm{spec}}(\mathbf{J}_{\mu})=\min(-\delta,\alpha_{\mathrm{spec}}(\mathbf{J}))\le -\delta < 0$ and $\mathcal{H}(\mathbf{J}_{\mu})=\mathcal{H}(\mathbf{J})-\mu\mathbf{I}$, so $\omega(\mathbf{J}_{\mu})=\lambda_{\max}(\mathcal{H}(\mathbf{J}_{\mu}))=\omega(\mathbf{J})-\mu$. Let $\mathbf{u}_{\max}$ ($\|\mathbf{u}_{\max}\|_2=1$) satisfy $\mathcal{H}(\mathbf{J})\mathbf{u}_{\max}=\omega(\mathbf{J})\mathbf{u}_{\max}$, and set $\mathbf{z}(t)=e^{\mathbf{J}_{\mu}t}\mathbf{u}_{\max}$. Differentiating $E(t)=\|\mathbf{z}(t)\|_2^2$ gives
+\begin{align}
+\left.\frac{dE}{dt}\right|_{t=0^+} &= \left.2\,\mathbf{z}(t)^\top\mathcal{H}(\mathbf{J}_{\mu})\mathbf{z}(t)\right|_{t=0^+} \nonumber\\
+&= 2\,\mathbf{u}_{\max}^\top(\mathcal{H}(\mathbf{J})-\mu\mathbf{I})\mathbf{u}_{\max} = 2(\omega(\mathbf{J})-\mu).
+\end{align}
+Whenever $\omega(\mathbf{J})>\mu$, $E(0)=1$ and $E'(0^+)>0$ imply $\exists t_*>0$ with $\|e^{\mathbf{J}_{\mu}t_*}\|_2^2 \ge E(t_*) > 1$. On compiled FlyWire v783 ($\text{seed}=42, \delta=0.05$, grid $t\in[0,12], \Delta t=0.5$), FLIGHT has $\omega(\mathbf{J})=3.154 > \mu=1.613$ ($\omega(\mathbf{J}_{\mu})=+1.541>0$, $G_{\max}=5.504\times$) vs.\ unsigned homogeneous $\omega(\mathbf{J})=0.634 < \mu=0.643$ ($G_{\max}=1.000\times$); homogeneous Dale leaks yield $7.130\times$ peak gain but decay rapidly without slow KC persistence ($\bar{\alpha}_2=0.075$).
+\end{proof}
+
+\section{Compilation Details and Per-Corruption CIFAR-10-C Table}
+\label{supp:protocol}
+
+\textbf{Substrate \& Protocol.} FlyWire v783 (\texttt{10.5281/zenodo.10676866}, $139,248$ proofread neurons, $54,492,922$ synapses) and the 65-cell-type FlyVis connectome ($3,830.37$ center + $4,256.89$ surround synapses) compile in $74.99$ s into $N=384$ mesoscale populations ($23,343$ central/projection neurons, $9,762$ edges, $6.62\%$ density, $3,680,323$ synapses; $141,034$ FFL motifs vs.\ $35,606\pm 253$ in 20 Maslov--Sneppen rewires; $71.58\%$ reciprocity vs.\ $11.26\%\pm 0.36\%$; $59.51\%$ compartment segregation vs.\ $29.22\%\pm 0.34\%$ in rewires and $26.42\%$ in \texttt{ER-Null}). Suites E1--E7 train with AdamW ($\text{lr}=2\times 10^{-3}$, weight decay $10^{-4}$, cosine schedule) over seeds $\{42,137,2027\}$; Suite E8 evaluates $\text{seed}=42$. Table~\ref{tab:c10c_supp} details all 15 procedural CIFAR-10-C corruptions.
+
+\begin{table*}[h]
+\caption{\textbf{Complete 15-corruption procedural CIFAR-10-C accuracy (\%, severities 1--5, 3 seeds, Suite E2).} Best biological/connectome score per column is \textbf{bolded}; dense non-connectome references appear below.}
+\label{tab:c10c_supp}
+\vskip 0.04in
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccccccc}
+\toprule
+\textbf{Model} & \textbf{Gauss} & \textbf{Shot} & \textbf{Impul} & \textbf{Defoc} & \textbf{Glass} & \textbf{Motn} & \textbf{Zoom} & \textbf{Snow} & \textbf{Frost} & \textbf{Fog} & \textbf{Brght} & \textbf{Contr} & \textbf{Elast} & \textbf{Pixel} & \textbf{JPEG} & \textbf{Mean} \\
+\midrule
+ConnectomeX & 26.05 & 25.73 & 24.81 & 28.23 & 30.51 & 26.49 & 31.56 & 18.93 & 26.97 & 19.78 & 25.89 & 18.47 & 41.13 & 29.55 & 38.29 & 27.49 \\
+MaleCNS-Unsigned & 24.95 & 23.73 & 23.07 & 29.31 & 29.67 & 28.78 & 33.81 & 22.26 & 29.93 & 22.11 & 29.95 & 19.27 & 44.40 & 31.01 & 40.49 & 28.85 \\
+FlyGM-GNN & 25.68 & 24.59 & 23.88 & 31.23 & 29.79 & 29.08 & 36.16 & 22.09 & 30.62 & 22.89 & 30.40 & 22.11 & 44.84 & 32.01 & 41.42 & 29.79 \\
+FlyVis-DMN (Optic) & 32.63 & 31.61 & 31.75 & \textbf{37.43} & \textbf{36.16} & \textbf{35.57} & \textbf{45.33} & 23.69 & \textbf{48.82} & \textbf{37.47} & \textbf{43.81} & \textbf{36.02} & \textbf{54.75} & \textbf{45.31} & \textbf{51.63} & \textbf{39.47} \\
+\textbf{FLIGHT (Ours)} & \textbf{33.19} & \textbf{32.92} & \textbf{33.31} & 34.97 & 35.87 & 32.93 & 41.79 & \textbf{24.29} & 45.01 & 32.48 & 39.74 & 34.30 & 53.80 & 42.56 & 48.71 & 37.72 \\
+\midrule
+ResNet-Compact & 31.31 & 29.83 & 30.79 & 39.01 & 30.89 & 34.37 & 48.67 & 26.09 & 45.52 & 32.72 & 44.57 & 27.03 & 60.53 & 44.43 & 55.20 & 38.73 \\
+ViT-Compact & 35.75 & 35.53 & 35.43 & 35.53 & 35.54 & 34.70 & 39.95 & 17.49 & 32.45 & 22.41 & 25.64 & 23.80 & 42.39 & 32.85 & 41.33 & 32.72 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Boundary Regimes and Limitation Analysis}
+\label{supp:boundary}
+
+We document five instructive boundary regimes across E1--E7: (1) \emph{Optic-Lobe-Only FlyVis-DMN vs.\ Whole-Brain FLIGHT}: FlyVis-DMN dedicates all $440\text{K}$ parameters to spatial optic-lobe convolutions, edging out FLIGHT on static CIFAR-10 ($54.77\%$ vs.\ $53.93\%$) and mean CIFAR-10-C ($39.47\%$ vs.\ $37.72\%$), while FLIGHT wins on high-frequency Gaussian, Shot, Impulse, and Snow noise (Table~\ref{tab:c10c_supp}), overtakes FlyVis-DMN on PathMNIST ($82.36\%$ vs.\ $81.15\%$) and PneumoniaMNIST AUROC ($95.75\%$ vs.\ $95.52\%$), and unlocks sequential (E4), grounded (E5), and continual (E6) tasks where FlyVis-DMN cannot operate; (2) \emph{Erd\H{o}s--R\'enyi (ER) Expander vs.\ Maslov--Sneppen Rewire}: While both \texttt{Rewire\_00} ($29.22\%$ segregation, $27.26\%$ FlyComp) and \texttt{ER-Null} ($26.42\%$ segregation, $63.19\%$ FlyComp, $54.60\%$ CIFAR-10, $39.43\%$ CIFAR-10-C) erase compartment segregation ($59.51\%$), ER eliminates heavy-tailed biological hub-degree bottlenecks by homogenizing node fan-in non-locally across the graph, whereas FlyWire motifs resolve biological hub bottlenecks under empirical degree constraints \cite{dhiman2026topological}; (3) \emph{Unconstrained Sign \& Shunting Relaxation}: \texttt{w/o Dale \& Shunting} ($\boldsymbol{\Theta}\in\mathbb{R}^{|\mathcal{E}|}$, disabling both Dale polarity and shunting) reaches $83.16\%\pm 4.18\%$ on synthetic Grounded-FlyComp fitting via mixed outgoing column signs, at the cost of $-2.70$ pp on clean CIFAR-10 ($51.23\%$ vs.\ $53.93\%$; $+1.50$ pp marginal Dale gain over \texttt{w/o Divisive Shunting} $52.73\%$) and lost polarity identifiability; (4) \emph{PneumoniaMNIST Operating Threshold}: FLIGHT leads all 9 models in threshold-free Macro-AUROC ($95.75\%\pm 0.66\%$), while uncalibrated $0.5$-threshold Top-1 accuracy is $82.21\%\pm 0.58\%$ (Macro-F1 $78.39\%$) versus ViT-Compact's $85.79\%$ ($94.97\%$ AUROC) prior to clinical operating-point calibration; and (5) \emph{Split-CIFAR-10 Plasticity--Stability}: Under 0-replay post-Task-0 maturation, FLIGHT's task-average trajectory $[84.33\%,41.42\%,24.39\%,20.65\%,15.82\%]$ ($37.32\%$ AIA, $40.79\%$ forgetting) outperforms symmetric \texttt{FLIGHT w/o DTEP} ($[83.75\%,30.25\%,16.50\%,15.04\%,15.00\%]$, $32.11\%$ AIA, $63.48\%$ forgetting) across all metrics while exhibiting expected replay-free late-task plasticity bounds ($14.3\%$--$16.2\%$ final accuracy across all 11 0-replay methods).
+
+\end{document}

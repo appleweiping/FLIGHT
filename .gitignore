@@ -1,0 +1,37 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Raw bulk downloads & intermediate training caches (reproducible via scripts/)
+data/raw_connectome/
+data/datasets/
+results/.cache/
+
+# Keep only the 3 compact demo checkpoints (6.3 MB total) so live PyTorch demo works immediately on clone
+results/checkpoints/*
+!results/checkpoints/e1_seed0_FLIGHT.pt
+!results/checkpoints/e1_seed0_ConnectomeX.pt
+!results/checkpoints/e5_seed0_FLIGHT.pt
+
+# LaTeX build intermediates (keep main.tex, main.pdf, references.bib, styles, figures, and ARIS audits)
+papers/*/*.aux
+papers/*/*.bbl
+papers/*/*.blg
+papers/*/*.fdb_latexmk
+papers/*/*.fls
+papers/*/*.log
+papers/*/*.out
+papers/*/*.synctex.gz
+papers/*/build.log
+
+# Local symlinks to external scratch tools (keep committed .aris/assurance.txt, .aris/traces/, and paper .aris/ reports)
+.aris/skills
+.aris/tools
+
+# OS / editor
+.DS_Store
+*.swp

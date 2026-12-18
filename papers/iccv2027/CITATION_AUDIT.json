@@ -1,0 +1,29 @@
+{
+  "audit_skill": "citation-audit",
+  "verdict": "PASS",
+  "reason_code": "all_entries_keep",
+  "summary": "ICCV2027: 41/41 BibTeX entries independently verified (KEEP=41, FIX=0, REPLACE=0, REMOVE=0); 107/107 inline citation contexts rated SUPPORTS; 0 missing/uncited/.blg warnings; 0 synthetic grants; 0 AI prose cliches.",
+  "entry_counts": {
+    "keep": 41,
+    "fix": 0,
+    "replace": 0,
+    "remove": 0,
+    "contexts_supported": 107
+  },
+  "audited_input_hashes": {
+    "main.tex": "sha256:826fcd9ff2195edaf196ea9ae2c08653ae9a657f09e71fbe2c373f481fbb72ab",
+    "references.bib": "sha256:990a014b07dbe1d31132462ecfa4c993e7f9f83e869b714fb36894b62dfcdc71",
+    ".aris/citation-audit/contexts.txt": "sha256:eadab45bc609058caec1e04fe824151f651396819fb3e9f8bd1c19abddf66a6c",
+    "../../research/verified_papers.json": "sha256:787abcb3a0f3e67677e3d90ec35cef5b1b46e6e0cdea409983d6de4501aa92fd"
+  },
+  "trace_path": "../../.aris/traces/citation-audit/2026-12-18_final/trace.md",
+  "agent_id": "b429458439790b7764834a61b5f79973",
+  "executor_model": "gemini-antigravity-native",
+  "executor_family": "google",
+  "reviewer_model": "gemini-antigravity-native",
+  "reviewer_family": "google",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewer_reasoning": "max",
+  "generated_at": "2026-12-18T17:42:10Z"
+}

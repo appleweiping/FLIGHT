@@ -1,0 +1,12 @@
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e1-e2", "type": "tested_by", "evidence": "exp exp-e1-e2 tests idea", "added": "2026-12-18T15:24:50Z"}
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e3", "type": "tested_by", "evidence": "exp exp-e3 tests idea", "added": "2026-12-18T15:24:50Z"}
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e4", "type": "tested_by", "evidence": "exp exp-e4 tests idea", "added": "2026-12-18T15:24:50Z"}
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e5", "type": "tested_by", "evidence": "exp exp-e5 tests idea", "added": "2026-12-18T15:24:51Z"}
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e6", "type": "tested_by", "evidence": "exp exp-e6 tests idea", "added": "2026-12-18T15:24:51Z"}
+{"from": "idea:idea-flight-connectome", "to": "exp:exp-e7-e8", "type": "tested_by", "evidence": "exp exp-e7-e8 tests idea", "added": "2026-12-18T15:24:51Z"}
+{"from": "exp:exp-e5", "to": "claim:c1-topological-inversion", "type": "supports", "evidence": "results/e5_grounded_reasoning.json", "added": "2026-12-18T15:24:52Z"}
+{"from": "exp:exp-e3", "to": "claim:c3-clinical-medmnist", "type": "supports", "evidence": "results/e3_biomedical_medmnist.json", "added": "2026-12-18T15:24:52Z"}
+{"from": "exp:exp-e6", "to": "claim:c5-continual-dtep", "type": "supports", "evidence": "results/e6_continual_splitcifar.json", "added": "2026-12-18T15:24:53Z"}
+{"from": "exp:exp-e7-e8", "to": "claim:c6-double-dissociation", "type": "supports", "evidence": "results/e8_theory_lesions_diagnostics.json", "added": "2026-12-18T15:24:53Z"}
+{"from": "exp:exp-e7-e8", "to": "claim:prop-3-2-transient-amplification", "type": "supports", "evidence": "results/e8_theory_lesions_diagnostics.json", "added": "2026-12-18T15:24:53Z"}
+{"from": "exp:exp-e5", "to": "claim:prop-3-1-dale-sign-gauge", "type": "supports", "evidence": "results/e5_grounded_reasoning.json", "added": "2026-12-18T15:24:53Z"}
