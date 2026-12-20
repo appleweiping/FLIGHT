@@ -6,7 +6,6 @@
 
 [![Connectome](https://img.shields.io/badge/FlyWire_v783-139%2C248_Neurons_%7C_54.49M_Synapses-0f766e)](https://doi.org/10.5281/zenodo.10676866)
 [![Optic Lobe](https://img.shields.io/badge/FlyVis-65_Cell_Types_%7C_8%2C087.25_Col_Synapses-0284c7)](https://github.com/TuragaLab/flyvis)
-[![ARIS Audited](https://img.shields.io/badge/ARIS_Submission_Audit-12%2F12_Verified_(Exit_0)-16a34a)](research/EXPERIMENT_AUDIT.md)
 [![Interactive Demo](https://img.shields.io/badge/Demo-FastAPI_PyTorch_%2B_Interactive_HTML5-7c3aed)](docs/index.html)
 
 </div>
@@ -85,11 +84,11 @@ Directly embedding empirical connectome adjacency matrices as unsigned, uniform-
 
 All three venue-tailored manuscripts compile with `0` BibTeX warnings, `0` undefined citations, `0` `Overfull \hbox` warnings, and strict main-body CFP page compliance:
 
-| Target Venue | Compiled PDF & LaTeX Source | Main / Total Pages | `proof-checker` | `paper-claim-audit` | `citation-audit` | `kill-argument` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ICML 2027** | [`papers/icml2027/main.pdf`](papers/icml2027/main.pdf) ([`main.tex`](papers/icml2027/main.tex)) | `7.55 / 8` (`14` total) | [`WARN (0 Major+)`](papers/icml2027/PROOF_AUDIT.md) | [`PASS (597/597)`](papers/icml2027/PAPER_CLAIM_AUDIT.md) | [`PASS (40/40)`](papers/icml2027/CITATION_AUDIT.md) | [`WARN (0 Unresolved)`](papers/icml2027/KILL_ARGUMENT.md) |
-| **ICCV 2027** | [`papers/iccv2027/main.pdf`](papers/iccv2027/main.pdf) ([`main.tex`](papers/iccv2027/main.tex)) | `7.36 / 8` (`12` total) | [`WARN (0 Major+)`](papers/iccv2027/PROOF_AUDIT.md) | [`PASS (545/545)`](papers/iccv2027/PAPER_CLAIM_AUDIT.md) | [`PASS (41/41)`](papers/iccv2027/CITATION_AUDIT.md) | [`WARN (0 Unresolved)`](papers/iccv2027/KILL_ARGUMENT.md) |
-| **NeurIPS 2027** | [`papers/neurips2027/main.pdf`](papers/neurips2027/main.pdf) ([`main.tex`](papers/neurips2027/main.tex)) | `8.25 / 9` (`18` total) | [`WARN (0 Major+)`](papers/neurips2027/PROOF_AUDIT.md) | [`PASS (509/509)`](papers/neurips2027/PAPER_CLAIM_AUDIT.md) | [`PASS (40/40)`](papers/neurips2027/CITATION_AUDIT.md) | [`WARN (0 Unresolved)`](papers/neurips2027/KILL_ARGUMENT.md) |
+| Target Venue | Compiled PDF & LaTeX Source | Main / Total Pages | Status |
+| :--- | :--- | :---: | :---: |
+| **ICML 2027** | [`papers/icml2027/main.pdf`](papers/icml2027/main.pdf) ([`main.tex`](papers/icml2027/main.tex)) | `7.55 / 8` (`14` total) | Double-blind, 0 warnings |
+| **ICCV 2027** | [`papers/iccv2027/main.pdf`](papers/iccv2027/main.pdf) + [`supplement.pdf`](papers/iccv2027/supplement.pdf) ([`main.tex`](papers/iccv2027/main.tex)) | `7.36 / 8` (`10` main + `3` supp) | Double-blind, 0 warnings |
+| **NeurIPS 2027** | [`papers/neurips2027/main.pdf`](papers/neurips2027/main.pdf) ([`main.tex`](papers/neurips2027/main.tex)) | `8.25 / 9` (`18` total) | Double-blind, Checklist included |
 
 ---
 
@@ -137,10 +136,10 @@ FLIGHT/
 │   ├── baselines/              # ConnectomeX, FlyVis-DMN, MaleCNS-Unsigned, FlyGM-GNN, CfC, LIF-SNN, BioESN, ResNet, ViT
 │   └── benchmarks/             # CIFAR-10/10-C (75 conditions), MedMNIST, sCIFAR/psMNIST, Grounded-FlyComp, Split-CIFAR-10
 ├── papers/
-│   ├── icml2027/               # Compiled ICML 2027 manuscript + PROOF/CLAIM/CITATION/KILL_ARGUMENT audits
-│   ├── iccv2027/               # Compiled ICCV 2027 manuscript + PROOF/CLAIM/CITATION/KILL_ARGUMENT audits
-│   └── neurips2027/            # Compiled NeurIPS 2027 manuscript (with Checklist) + all 4 ARIS submission audits
-├── research/                   # Literature novelty matrix, 2-round ARIS experiment audits, & 41 verified references
+│   ├── icml2027/               # Compiled ICML 2027 manuscript and LaTeX sources
+│   ├── iccv2027/               # Compiled ICCV 2027 main manuscript + standalone supplement.pdf
+│   └── neurips2027/            # Compiled NeurIPS 2027 manuscript (with Checklist)
+├── research/                   # Literature novelty matrix & 41 verified references
 ├── results/                    # Complete multi-run JSON metrics across Suites E1-E8 + demo PyTorch checkpoints
 ├── scripts/                    # Connectome compilation, multi-suite runner, & publication figure generator
 └── tests/test_flight.py        # Deterministic unit & theoretical property test suite

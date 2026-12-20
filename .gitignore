@@ -35,3 +35,4 @@ papers/*/build.log
 # OS / editor
 .DS_Store
 *.swp
+refine-logs/

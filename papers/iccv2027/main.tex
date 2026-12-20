@@ -11,6 +11,8 @@
 
 \definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+\usepackage{xr}
+\externaldocument{supplement}
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
@@ -334,83 +336,5 @@ We thank the FlyWire Consortium, Virtual Fly Brain, and TuragaLab for publicly r
     \bibliographystyle{ieeenat_fullname}
     \bibliography{references}
 }
-
-\maketitlesupplementary
-\appendix
-
-\section{Formal Proofs of Propositions 3.1 and 3.2}
-\label{supp:proofs}
-
-\begin{proof}[Proof of Proposition~\ref{prop:gauge}]
-For zero-bias unsigned dynamics $\mathbf{h}_{t+1}=(1-\alpha)\mathbf{h}_t+\alpha\tanh(\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta})\mathbf{h}_t+\mathbf{B}\mathbf{x}_t)$ from $\mathbf{h}_0=\mathbf{0}$ with $(\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta}))_{ij}=\max(d_{\mathrm{in}}(i),1)^{-1/2}M_{ij}\Theta_{ij}$, let $\mathbf{D}_{\boldsymbol{\sigma}}=\operatorname{diag}(\sigma_1,\dots,\sigma_N)$ ($\sigma_k\in\{\pm 1\}$). Setting $\Theta'_{ij}=\sigma_i\Theta_{ij}\sigma_j$, $\mathbf{B}'=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{B}$, and $\mathbf{C}'=\mathbf{C}\mathbf{D}_{\boldsymbol{\sigma}}$ preserves support $\mathbf{M}$ and satisfies $\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta}')=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{W}_{\mathrm{uns}}(\boldsymbol{\Theta})\mathbf{D}_{\boldsymbol{\sigma}}$. Since $\tanh(\sigma_i z_i)=\sigma_i\tanh(z_i)$ and $\mathbf{D}_{\boldsymbol{\sigma}}^2=\mathbf{I}$, induction over $t\ge 0$ gives $\mathbf{h}'_t=\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{h}_t$ and $\mathbf{y}'_t=\mathbf{C}\mathbf{D}_{\boldsymbol{\sigma}}^2\mathbf{h}_t=\mathbf{y}_t$ for every input sequence $\mathbf{x}_{1:T}$.
-
-Under DSCC (Eqs.~\eqref{eq:prior}--\eqref{eq:shunt}), for any $\mathbf{D}_{\boldsymbol{\sigma}}\neq\mathbf{I}$ ($\sigma_k=-1$), $\mathbf{D}_{\boldsymbol{\sigma}}\mathbf{e}_k=-\mathbf{e}_k\notin\mathbb{R}_{\ge 0}^N$. On every active edge $(i,j)\in\mathcal{E}$, $P_{ij}>0$, $g_0>0$, $g_{\mathrm{pre}}(j),g_{\mathrm{post}}(i)\in(g_{\min},g_{\max})$ with $g_{\min}>0$, $1+\epsilon_\theta\tanh(\theta_{ij})>0$, and $\gamma(s_j)\in[\gamma_{\min},\gamma_{\max}]$ with $\gamma_{\min}>0$, so $\kappa_{ij}>0$ strictly across $\Omega_{\mathrm{DSCC}}$, with $\beta\in(0,\beta_{\max})$ and $q_j\in\{0,1\}$. Let $\tilde{\mathbf{s}}$ flip polarity on non-empty $\mathcal{U}\subseteq\{j\in\mathcal{V}:d_{\mathrm{out}}(j)>0\}$ and choose $j\in\mathcal{U}$ with outgoing edge $(i_j,j)\in\mathcal{E}$. At $\mathbf{u}=\mathbf{0}$ and $\mathbf{h}=\mathbf{e}_j\in\mathbb{R}_{\ge 0}^N$ ($\phi_+(\mathbf{e}_j)=\mathbf{e}_j$),
-\begin{equation*}
-\big[\mathbf{I}_{\mathrm{syn}}(\mathbf{e}_j,\mathbf{0};\mathbf{s},\vartheta)\big]_{i_j} = \frac{s_j\gamma(s_j)\kappa_{i_j,j}}{1+\beta q_j\kappa_{i_j,j}}
-\end{equation*}
-has denominator $\ge 1 > 0$ and strict sign $s_j$ for all $\vartheta\in\Omega_{\mathrm{DSCC}}$, whereas every operator under $\tilde{\mathbf{s}}$ has strict sign $-s_j$, proving $\mathcal{F}_{\tilde{\mathbf{s}}}\cap\mathcal{F}_{\mathbf{s}}=\emptyset$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:amplification}]
-Along small positive perturbations $\mathbf{h}=\epsilon\mathbf{w}\to\mathbf{0}^+$ at $\mathbf{u}=\mathbf{0}$, $(\mathbf{W}_{\mathrm{eff}}\epsilon\mathbf{w})/(\mathbf{1}+\beta\mathbf{W}_{\mathrm{shunt}}\epsilon\mathbf{w}) = \epsilon\mathbf{W}_{\mathrm{eff}}\mathbf{w}+\mathcal{O}(\epsilon^2)$, yielding the positive-orthant surrogate operator $\mathbf{J}=\operatorname{diag}(\boldsymbol{\alpha})(-\mathbf{I}+\mathbf{W}_{\mathrm{eff}})$. Let $\mathcal{H}(\mathbf{J})=\frac{1}{2}(\mathbf{J}+\mathbf{J}^\top)$. For $\mathbf{J}_{\mu}=\mathbf{J}-\mu\mathbf{I}$ with $\mu=\max(\alpha_{\mathrm{spec}}(\mathbf{J})+\delta,0)$ ($\delta>0$), $\alpha_{\mathrm{spec}}(\mathbf{J}_{\mu})=\min(-\delta,\alpha_{\mathrm{spec}}(\mathbf{J}))\le -\delta < 0$ and $\mathcal{H}(\mathbf{J}_{\mu})=\mathcal{H}(\mathbf{J})-\mu\mathbf{I}$, so $\omega(\mathbf{J}_{\mu})=\lambda_{\max}(\mathcal{H}(\mathbf{J}_{\mu}))=\omega(\mathbf{J})-\mu$. Let $\mathbf{u}_{\max}$ ($\|\mathbf{u}_{\max}\|_2=1$) satisfy $\mathcal{H}(\mathbf{J})\mathbf{u}_{\max}=\omega(\mathbf{J})\mathbf{u}_{\max}$, and set $\mathbf{z}(t)=e^{\mathbf{J}_{\mu}t}\mathbf{u}_{\max}$. Differentiating $E(t)=\|\mathbf{z}(t)\|_2^2$ gives
-\begin{align*}
-\left.\frac{dE}{dt}\right|_{t=0^+} &= \left.2\,\mathbf{z}(t)^\top\mathcal{H}(\mathbf{J}_{\mu})\mathbf{z}(t)\right|_{t=0^+} \\
-&= 2\,\mathbf{u}_{\max}^\top(\mathcal{H}(\mathbf{J})-\mu\mathbf{I})\mathbf{u}_{\max} = 2(\omega(\mathbf{J})-\mu).
-\end{align*}
-Whenever $\omega(\mathbf{J})>\mu$, $E(0)=1$ and $E'(0^+)>0$ imply $\exists t_*>0$ with $\|e^{\mathbf{J}_{\mu}t_*}\|_2^2 \ge E(t_*) > 1$. On compiled FlyWire v783 ($\delta=0.05$, grid $t\in[0,12.00], \Delta t=0.50$, Table~\ref{tab:e8a_iccv}), FLIGHT has $\omega(\mathbf{J})=3.15 > \mu=1.61$ ($\omega(\mathbf{J}_{\mu})=+1.54>0$, $G_{\max}=5.50\times$) whereas MaleCNS-Unsigned has $\omega(\mathbf{J})=0.6338 < \mu=0.6430$ (\mbox{$\omega(\mathbf{J}_{\mu})=-0.0093<0$}, $G_{\max}=1.00\times$); homogeneous Dale leaks ($\alpha=0.50$) yield $7.13\times$ peak gain at $t_{\text{peak}}=2.50$ ($\omega(\mathbf{J})=3.04$) but decay rapidly without slow KCs ($\bar{\alpha}_2=0.0748$).
-\end{proof}
-
-\begin{table}[!t]
-\caption{\textbf{Surrogate spectral and non-normal transient amplification diagnostics ($\delta=0.05$, $t\in[0,12.00], \Delta t=0.50$).}}
-\label{tab:e8a_iccv}
-\vskip 0.04in
-\centering
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lcccccc}
-\toprule
-\textbf{Compiled Operator Regime} & $\rho(\mathbf{W})$ & $\alpha_{\text{spec}}(\mathbf{J})$ & \textbf{Henrici} & $\omega(\mathbf{J})$ & $\omega(\mathbf{J}_{\mu})$ & $G_{\max}$ ($t_{\text{peak}}$) \\
-\midrule
-\textbf{FLIGHT (Ours, Dale + Het.\ $\boldsymbol{\alpha}$)} & $\mathbf{4.20}$ & $1.56$ & $0.7500$ & $\mathbf{3.15}$ & $\mathbf{+1.54}$ & $\mathbf{5.50\times}$ ($2.00$) \\
-20 Deg.-Pres.\ Rewires (Mean $\pm$ SD) & $3.88{\pm}0.12$ & $1.23{\pm}0.05$ & $0.7665$ & $2.22{\pm}0.03$ & $+0.9427$ & $4.87{\pm}0.56\times$ ($2.58$) \\
-Sign-Shuffled + Het.\ $\boldsymbol{\alpha}$ & $3.91$ & $1.58$ & $0.7361$ & $2.75$ & $+1.12$ & $2.05\times$ ($0.50$) \\
-Erd\H{o}s--R\'enyi + Het.\ $\boldsymbol{\alpha}$ & $3.43$ & $0.9809$ & $0.7447$ & $1.76$ & $+0.7292$ & $4.29\times$ ($3.00$) \\
-MaleCNS-Unsigned (Homog.\ $\alpha$) & $2.19$ & $0.5930$ & $0.5374$ & $0.6338$ & $-0.0093$ & $1.00\times$ ($0.00$) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\section{Compilation and Per-Corruption OOD}
-\label{supp:protocol}
-
-\textbf{Substrate \& Hyperparameters.} FlyWire v783 (\texttt{10.5281/zenodo.10676866}, $139,248$ proofread neurons, $54,492,922$ synapses) and the 65-cell-type FlyVis connectome ($3,830.37$ center + $4,256.89$ surround synapses) compile in $74.99$ s into $N=384$ mesoscale populations ($23,343$ central/projection neurons, $9,762$ edges, $6.62\%$ density, $3,680,323$ synapses; $141,034$ FFL motifs vs.\ $35,606.40\pm 253.11$ in 20 Maslov--Sneppen rewires; $71.58\%$ reciprocity vs.\ $11.26\%\pm 0.36\%$; $59.51\%$ compartment segregation vs.\ $29.22\%\pm 0.34\%$ in rewires and $26.42\%$ in \texttt{ER-Null}). Default constants across all runs are: $\gamma_s=0.45$, $(w_{\text{inter}},w_{\text{intra}})=(0.85,0.55)$, $g_0=1.65$, $(g_{\min},g_{\max})=(0.80,1.20)$, $\epsilon_\theta=0.20$, $[\gamma_{\min},\gamma_{\max}]=[0.30,2.50]$, $\beta_{\max}=0.50$, $(c_{\text{WF}},\varepsilon_{\text{WF}})=(0.35,0.08)$, $(c_0,c_{\text{chr}},\varepsilon_{\text{chr}})=(0.85,0.15,0.12)$, leak bounds $\{[0.65,0.88],[0.22,0.40],[0.04,0.11],[0.38,0.58]\}$, $\rho_{\text{KC}}=0.12$, $c_{\text{APL}}=0.65$, $K_{\text{rec}}=6$, $M=64$, $\kappa_{\text{DA}}=0.50$, $[\eta_{\min},\eta_{\max}]=[0.01,0.75]$, $K_{\text{tasks}}=5$, $\lambda_\Omega=0.92$, $\tau_{\text{cos}}=12.00$, $\lambda_{\text{cons}}=35.00$, $(\gamma_{\text{KC}},\gamma_{\text{LH}},\gamma_{\text{Out}})=(0.0150,0.0150,0.0100)$, $\lambda_{\text{proto}}=2.50$, and $\lambda_{\text{LTM}}=1.80$. Suites E1--E7 train with AdamW ($\text{lr}=2\times 10^{-3}$, weight decay $10^{-4}$, cosine schedule) across three independent runs ($292.43\pm 3.61$ s/run on E1); Suite E8 evaluates converged primary checkpoints. Fixed-reservoir \texttt{BioESN} ($157\text{K}$ parameters, evaluated on E1, E2, E4, E5) scores $51.07\%\pm 2.92\%$ on CIFAR-10, $32.84\%\pm 1.48\%$ on CIFAR-10-C ($64.34\%$ retention), $81.77\%\pm 1.03\%$ on psMNIST, and $25.35\%\pm 23.04\%$ on Grounded-FlyComp, trailing FLIGHT across all four suites. Table~\ref{tab:c10c_supp} reports per-corruption CIFAR-10-C accuracy.
-
-\begin{table*}[t]
-\caption{\textbf{Complete 15-corruption procedural CIFAR-10-C accuracy (\%, severities 1--5, three independent runs, Suite E2).} Best biological/connectome score per column is \textbf{bolded}; dense non-connectome references appear below.}
-\label{tab:c10c_supp}
-\vskip 0.04in
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccccccccccc}
-\toprule
-\textbf{Model} & \textbf{Gauss} & \textbf{Shot} & \textbf{Impul} & \textbf{Defoc} & \textbf{Glass} & \textbf{Motn} & \textbf{Zoom} & \textbf{Snow} & \textbf{Frost} & \textbf{Fog} & \textbf{Brght} & \textbf{Contr} & \textbf{Elast} & \textbf{Pixel} & \textbf{JPEG} & \textbf{Mean} \\
-\midrule
-ConnectomeX & 26.05 & 25.73 & 24.81 & 28.23 & 30.51 & 26.49 & 31.56 & 18.93 & 26.97 & 19.78 & 25.89 & 18.47 & 41.13 & 29.55 & 38.29 & 27.49 \\
-MaleCNS-Unsigned & 24.95 & 23.73 & 23.07 & 29.31 & 29.67 & 28.78 & 33.81 & 22.26 & 29.93 & 22.11 & 29.95 & 19.27 & 44.40 & 31.01 & 40.49 & 28.85 \\
-FlyGM-GNN & 25.68 & 24.59 & 23.88 & 31.23 & 29.79 & 29.08 & 36.16 & 22.09 & 30.62 & 22.89 & 30.40 & 22.11 & 44.84 & 32.01 & 41.42 & 29.79 \\
-FlyVis-DMN (Optic Only) & 32.63 & 31.61 & 31.75 & \textbf{37.43} & \textbf{36.16} & \textbf{35.57} & \textbf{45.33} & 23.69 & \textbf{48.82} & \textbf{37.47} & \textbf{43.81} & \textbf{36.02} & \textbf{54.75} & \textbf{45.31} & \textbf{51.63} & \textbf{39.47} \\
-\textbf{FLIGHT (Ours)} & \textbf{33.19} & \textbf{32.92} & \textbf{33.31} & 34.97 & 35.87 & 32.93 & 41.79 & \textbf{24.29} & 45.01 & 32.48 & 39.74 & 34.30 & 53.80 & 42.56 & 48.71 & 37.72 \\
-\midrule
-ResNet-Compact & 31.31 & 29.83 & 30.79 & 39.01 & 30.89 & 34.37 & 48.67 & 26.09 & 45.52 & 32.72 & 44.57 & 27.03 & 60.53 & 44.43 & 55.20 & 38.73 \\
-ViT-Compact & 35.75 & 35.53 & 35.43 & 35.53 & 35.54 & 34.70 & 39.95 & 17.49 & 32.45 & 22.41 & 25.64 & 23.80 & 42.39 & 32.85 & 41.33 & 32.72 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
-\section{Boundary Regimes and Limitation Analysis}
-\label{supp:boundary}
-
-We document five instructive boundary regimes across Suites E1--E7: (1) \emph{Optic-Lobe-Only FlyVis-DMN vs.\ Whole-Brain FLIGHT}: FlyVis-DMN dedicates all $440\text{K}$ parameters to spatial optic-lobe convolutions, edging out FLIGHT on static CIFAR-10 ($54.77\%$ vs.\ $53.93\%$) and mean CIFAR-10-C ($39.47\%$ vs.\ $37.72\%$), while FLIGHT wins on high-frequency Gaussian, Shot, Impulse, and Snow noise (Table~\ref{tab:c10c_supp}), overtakes FlyVis-DMN on PathMNIST ($82.36\%$ vs.\ $81.15\%$) and PneumoniaMNIST AUROC ($95.75\%$ vs.\ $95.52\%$), and unlocks sequential (E4), grounded (E5), and continual (E6) tasks where FlyVis-DMN cannot operate; (2) \emph{Erd\H{o}s--R\'enyi (ER) Expander vs.\ Maslov--Sneppen Rewire}: While both \texttt{Rewire\_00} ($29.22\%$ segregation, $27.26\%$ FlyComp) and \texttt{ER-Null} ($26.42\%$ segregation, $63.19\%$ FlyComp, $54.60\%$ CIFAR-10, $39.43\%$ CIFAR-10-C) erase compartment segregation ($59.51\%$), ER eliminates heavy-tailed biological hub-degree bottlenecks by homogenizing node fan-in non-locally across the graph, whereas FlyWire motifs resolve biological hub bottlenecks under empirical degree constraints \cite{dhiman2026topological}; (3) \emph{Unconstrained Sign \& Shunting Relaxation}: Disabling both Dale polarity and shunting ($\boldsymbol{\Theta}\in\mathbb{R}^{|\mathcal{E}|}$) reaches $83.16\%\pm 4.18\%$ on synthetic Grounded-FlyComp fitting via mixed outgoing column signs, at the cost of $-2.70$ pp on clean CIFAR-10 ($51.23\%\pm 2.40\%$ vs.\ $53.93\%\pm 2.21\%$; $+1.50$ pp marginal Dale gain over $\beta=0$ at $52.73\%$) and lost polarity identifiability; (4) \emph{PneumoniaMNIST Operating Threshold}: FLIGHT leads all 9 models in threshold-free Macro-AUROC ($95.75\%\pm 0.66\%$), while uncalibrated $0.50$-threshold Top-1 accuracy is $82.21\%\pm 0.58\%$ (Macro-F1 $78.39\%$) versus ViT-Compact's $85.79\%$ ($94.97\%$ AUROC) prior to clinical operating-point calibration; and (5) \emph{Split-CIFAR-10 Plasticity--Stability}: Under zero-replay post-Task-0 maturation, FLIGHT's task-average trajectory $[84.33\%,41.42\%,24.39\%,20.65\%,15.82\%]$ ($37.32\%$ AIA, $40.79\%$ forgetting) outperforms symmetric \texttt{FLIGHT w/o DTEP} ($[83.75\%,30.25\%,16.50\%,15.04\%,15.00\%]$, $32.11\%$ AIA, $63.48\%$ forgetting) while reflecting expected replay-free late-task plasticity bounds ($14.27\%$--$16.25\%$ final accuracy across eleven methods).
 
 \end{document}
