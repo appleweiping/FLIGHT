@@ -210,7 +210,7 @@
                 <span class="pill" id="cx-pred-pill"></span>
               </div>
               <div style="font-size:13px; font-weight:700; margin-bottom:8px;">
-                Suite-Level Biological Double Dissociation (Suite E8B, <code>seed=42</code>)
+                Suite-Level Biological Double Dissociation (Suite E8B)
               </div>
               <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
                 <div style="padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
@@ -291,7 +291,7 @@
     <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:14px;">
       <div class="card">
         <div style="font-size:14px; font-weight:700; margin-bottom:4px;">
-          21-Graph Maslov&ndash;Sneppen Degree- &amp; Presynaptic-Weight-Preserving Ensemble (Suite E5, Shared <code>seed=42</code>)
+          21-Graph Maslov&ndash;Sneppen Degree- &amp; Presynaptic-Weight-Preserving Ensemble (Suite E5, Matched Initialization)
         </div>
         <div style="font-size:12px; color:var(--muted-foreground); margin-bottom:10px;">
           Teal/Crimson stars mark the true empirical FlyWire v783 graph; circles mark the 20 Maslov&ndash;Sneppen rewired graphs preserving exact in-degree, out-degree, and presynaptic synapse totals.
@@ -316,7 +316,7 @@
     <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:14px;">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-size:14px; font-weight:700;">3-Seed Multi-Domain Benchmark Comparison (Suites E1&ndash;E6)</span>
+          <span style="font-size:14px; font-weight:700;">3-Run Multi-Domain Benchmark Comparison (Suites E1&ndash;E6)</span>
           <select id="bench-select" onchange="renderBenchBars()" style="padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--foreground); font-size:12px;">
             <option value="path">E3: PathMNIST Colon Histopathology (Top-1 %)</option>
             <option value="pneu">E3: PneumoniaMNIST Chest X-Ray (Macro-AUROC %)</option>
@@ -360,47 +360,47 @@ const LESION_META = [
 
 const BENCH_TABLES = {
   path: { unit: "%", lowerBetter: false, rows: [
-    ["FLIGHT (Ours)", 82.36, "#0f766e"], ["ViT-Compact (Dense)", 81.94, "#64748b"], ["FlyVis-DMN (Optic Only)", 81.15, "#0284c7"],
-    ["ResNet-Compact (Dense)", 77.49, "#64748b"], ["FlyGM-GNN", 77.50, "#0284c7"], ["CfC-Liquid", 77.12, "#0284c7"],
-    ["MaleCNS-Unsigned", 75.56, "#94a3b8"], ["ConnectomeX", 73.65, "#94a3b8"], ["LIF-SNN", 67.24, "#94a3b8"]
+    ["FLIGHT (Ours)", 82.36, "#0f766e"], ["FlyVis-DMN (Optic Only)", 81.15, "#0284c7"], ["MaleCNS-Unsigned", 77.50, "#0284c7"],
+    ["ResNet-Compact (Dense)", 77.49, "#64748b"], ["ConnectomeX", 76.30, "#0284c7"], ["CfC-Liquid", 75.65, "#94a3b8"],
+    ["LIF-SNN", 75.50, "#94a3b8"], ["ViT-Compact (Dense)", 73.68, "#64748b"], ["FlyGM-GNN", 73.65, "#94a3b8"]
   ]},
   pneu: { unit: "%", lowerBetter: false, rows: [
-    ["FLIGHT (Ours)", 95.75, "#0f766e"], ["FlyVis-DMN (Optic Only)", 95.52, "#0284c7"], ["ViT-Compact (Dense)", 94.97, "#64748b"],
-    ["CfC-Liquid", 94.86, "#0284c7"], ["ResNet-Compact (Dense)", 94.56, "#64748b"], ["MaleCNS-Unsigned", 94.37, "#94a3b8"],
-    ["FlyGM-GNN", 94.28, "#94a3b8"], ["ConnectomeX", 94.15, "#94a3b8"], ["LIF-SNN", 92.81, "#94a3b8"]
+    ["FLIGHT (Ours)", 95.75, "#0f766e"], ["FlyVis-DMN (Optic Only)", 95.52, "#0284c7"], ["CfC-Liquid", 95.25, "#0284c7"],
+    ["ViT-Compact (Dense)", 94.97, "#64748b"], ["MaleCNS-Unsigned", 94.85, "#0284c7"], ["LIF-SNN", 94.65, "#94a3b8"],
+    ["FlyGM-GNN", 94.64, "#94a3b8"], ["ResNet-Compact (Dense)", 94.56, "#64748b"], ["ConnectomeX", 94.01, "#94a3b8"]
   ]},
   c10: { unit: "%", lowerBetter: false, rows: [
-    ["ResNet-Compact (Dense Ref)", 60.63, "#64748b"], ["FlyVis-DMN (Optic Only, No Mem)", 54.77, "#0284c7"], ["FLIGHT (Whole-Brain, Ours)", 53.93, "#0f766e"],
+    ["ResNet-Compact (Dense Ref)", 60.63, "#64748b"], ["FlyVis-DMN (Optic Only, No Mem)", 54.77, "#0284c7"], ["FLIGHT (Ours)", 53.93, "#0f766e"],
     ["BioESN (Reservoir)", 51.07, "#0284c7"], ["FlyGM-GNN", 44.77, "#94a3b8"], ["MaleCNS-Unsigned", 44.33, "#94a3b8"],
-    ["CfC-Liquid", 43.37, "#94a3b8"], ["ViT-Compact (Dense)", 42.23, "#64748b"], ["ConnectomeX", 41.17, "#94a3b8"], ["LIF-SNN", 38.63, "#94a3b8"]
+    ["LIF-SNN", 42.27, "#94a3b8"], ["ViT-Compact (Dense)", 42.23, "#64748b"], ["ConnectomeX", 41.17, "#94a3b8"], ["CfC-Liquid", 38.63, "#94a3b8"]
   ]},
   c10c: { unit: "%", lowerBetter: false, rows: [
-    ["FlyVis-DMN (Optic Only, No Mem)", 39.47, "#0284c7"], ["ResNet-Compact (Dense Ref)", 38.73, "#64748b"], ["FLIGHT (Whole-Brain, Ours)", 37.72, "#0f766e"],
+    ["FlyVis-DMN (Optic Only, No Mem)", 39.47, "#0284c7"], ["ResNet-Compact (Dense Ref)", 38.73, "#64748b"], ["FLIGHT (Ours)", 37.72, "#0f766e"],
     ["BioESN (Reservoir)", 32.84, "#0284c7"], ["ViT-Compact (Dense)", 32.72, "#64748b"], ["FlyGM-GNN", 29.79, "#94a3b8"],
-    ["CfC-Liquid", 29.51, "#94a3b8"], ["MaleCNS-Unsigned", 28.85, "#94a3b8"], ["ConnectomeX", 27.49, "#94a3b8"], ["LIF-SNN", 25.33, "#94a3b8"]
+    ["MaleCNS-Unsigned", 28.85, "#94a3b8"], ["LIF-SNN", 28.28, "#94a3b8"], ["ConnectomeX", 27.49, "#94a3b8"], ["CfC-Liquid", 25.33, "#94a3b8"]
   ]},
   psmnist: { unit: "%", lowerBetter: false, rows: [
-    ["ViT-Compact (Dense Ref)", 90.50, "#64748b"], ["ResNet/GRU (Dense Ref)", 90.37, "#64748b"], ["CfC-Liquid", 87.38, "#0284c7"],
-    ["FLIGHT (#1 Connectome)", 86.47, "#0f766e"], ["LIF-SNN", 85.42, "#94a3b8"], ["BioESN", 82.08, "#94a3b8"],
-    ["MaleCNS-Unsigned", 80.48, "#94a3b8"], ["FlyGM-GNN", 74.12, "#94a3b8"], ["ConnectomeX", 64.93, "#94a3b8"]
+    ["ViT-Compact (Dense Ref)", 90.48, "#64748b"], ["ResNet/GRU (Dense Ref)", 90.37, "#64748b"], ["CfC-Liquid", 87.38, "#0284c7"],
+    ["FLIGHT (Ours, #1 Connectome)", 86.47, "#0f766e"], ["FlyGM-GNN", 84.33, "#0284c7"], ["ConnectomeX", 83.13, "#94a3b8"],
+    ["LIF-SNN", 82.18, "#94a3b8"], ["BioESN", 81.77, "#94a3b8"], ["MaleCNS-Unsigned", 80.48, "#94a3b8"]
   ]},
   flycomp: { unit: "%", lowerBetter: false, rows: [
-    ["GRU / ViT (Dense Ceiling)", 100.00, "#64748b"], ["FLIGHT (#1 Bio/Connectome)", 63.02, "#0f766e"], ["ConnectomeX", 50.17, "#0284c7"],
-    ["MaleCNS-Unsigned", 41.32, "#94a3b8"], ["LIF-SNN", 41.15, "#94a3b8"], ["FlyGM-GNN", 34.03, "#94a3b8"],
-    ["FLIGHT Rewire_00 (Deg-Pres)", 27.26, "#dc2626"], ["BioESN", 20.66, "#94a3b8"], ["FLIGHT Sign-Shuffled", 16.15, "#dc2626"], ["CfC-Liquid", 2.60, "#94a3b8"]
+    ["GRU / ViT (Dense Ceiling)", 100.00, "#64748b"], ["FLIGHT (Ours, #1 Connectome)", 63.02, "#0f766e"], ["ConnectomeX", 50.17, "#0284c7"],
+    ["MaleCNS-Unsigned", 41.32, "#94a3b8"], ["FlyGM-GNN", 34.03, "#94a3b8"], ["LIF-SNN", 32.81, "#94a3b8"],
+    ["FLIGHT Rewire_00 (Deg-Pres)", 27.26, "#dc2626"], ["BioESN", 25.35, "#94a3b8"], ["FLIGHT Sign-Shuffled", 16.15, "#dc2626"], ["CfC-Liquid", 2.60, "#94a3b8"]
   ]},
   forget: { unit: "%", lowerBetter: true, rows: [
-    ["FLIGHT (Ours, #1 Lowest)", 40.79, "#0f766e"], ["FLIGHT w/o APL k-WTA", 41.65, "#0284c7"], ["FLIGHT w/o DTEP (Sym. Freeze)", 63.48, "#d97706"],
-    ["MaleCNS-Unsigned", 73.17, "#94a3b8"], ["CfC-Liquid", 77.77, "#94a3b8"], ["ConnectomeX", 78.60, "#94a3b8"],
-    ["FLIGHT Unfrozen Naive", 78.92, "#dc2626"], ["ResNet + Online EWC", 80.12, "#64748b"], ["ResNet-Compact Naive", 80.54, "#64748b"]
+    ["FLIGHT (Ours, #1 Lowest)", 40.79, "#0f766e"], ["FLIGHT w/o DTEP (Sym. Freeze)", 63.48, "#d97706"], ["CfC-Liquid", 73.27, "#94a3b8"],
+    ["ConnectomeX", 73.33, "#94a3b8"], ["MaleCNS-Unsigned", 73.44, "#94a3b8"], ["LIF-SNN", 74.08, "#94a3b8"],
+    ["ViT-Compact", 75.77, "#64748b"], ["FLIGHT Unfrozen Naive", 78.92, "#dc2626"], ["ResNet + Online EWC", 80.12, "#64748b"], ["ResNet-Compact Naive", 80.54, "#64748b"]
   ]}
 };
 
 const SPECTRA_ROWS = [
-  { name: "FLIGHT (FlyWire Dale + Het. alpha)", wj: "+3.154", wmu: "+1.541", gmax: "5.504x", persist: "63.02% (3-seed) / 74.48% (s42)", color: "#0f766e" },
-  { name: "FlyWire Dale + Homog. alpha=0.50", wj: "+2.658", wmu: "+1.392", gmax: "7.130x", persist: "27.78% (fast decay)", color: "#d97706" },
-  { name: "20 Maslov-Sneppen Rewires (Mean)", wj: "+2.221", wmu: "+0.943", gmax: "3.112x", persist: "47.97% (rewire mean)", color: "#0284c7" },
-  { name: "Unsigned Homogeneous (MaleCNS)", wj: "+0.634", wmu: "-0.009", gmax: "1.000x", persist: "11.46% (rank 20/21 collapse)", color: "#dc2626" }
+  { name: "FLIGHT (Ours, Dale + Het. alpha)", wj: "+3.15", wmu: "+1.54", gmax: "5.50x", persist: "63.02% (3-run) / 74.48% (matched)", color: "#0f766e" },
+  { name: "20 Maslov-Sneppen Rewires (Mean)", wj: "+2.22", wmu: "+0.9427", gmax: "4.87x", persist: "47.97% (rewire mean)", color: "#0284c7" },
+  { name: "Sign-Shuffled + Het. alpha", wj: "+2.75", wmu: "+1.12", gmax: "2.05x", persist: "16.15% (sign collapse)", color: "#d97706" },
+  { name: "MaleCNS-Unsigned (Homog. alpha)", wj: "+0.6338", wmu: "-0.0093", gmax: "1.00x", persist: "11.46% (rank 20/21 collapse)", color: "#dc2626" }
 ];
 
 let curSampleIdx = 1;
@@ -762,21 +762,21 @@ function drawLineChart(canvasId, xLabels, series, yMin, yMax) {
 function drawContinual() {
   const c = FLIGHT_DATA.continual;
   drawLineChart("continual-canvas", ["Task 1", "Task 2", "Task 3", "Task 4", "Task 5"], [
-    { name: "FLIGHT (37.3% AIA, 40.8% Forg)", vals: c.FLIGHT, col: "#0f766e", bold: true },
-    { name: "FLIGHT w/o DTEP (63.5% Forg)", vals: c.FLIGHT_wo_DTEP, col: "#d97706", bold: false },
-    { name: "ResNet+Online EWC (80.1% Forg)", vals: c.ResNet_EWC, col: "#64748b", bold: false },
-    { name: "ConnectomeX (78.6% Forg)", vals: c.ConnectomeX, col: "#dc2626", bold: false }
+    { name: "FLIGHT (37.32% AIA, 40.79% Forg)", vals: c.FLIGHT, col: "#0f766e", bold: true },
+    { name: "FLIGHT w/o DTEP (63.48% Forg)", vals: c.FLIGHT_wo_DTEP, col: "#d97706", bold: false },
+    { name: "ResNet+Online EWC (80.12% Forg)", vals: c.ResNet_EWC, col: "#64748b", bold: false },
+    { name: "ConnectomeX (73.33% Forg)", vals: c.ConnectomeX, col: "#dc2626", bold: false }
   ], 10, 90);
 }
 
 function drawDropout() {
   const ft = FLIGHT_DATA.fault_tolerance;
   const keys = ["0pct", "10pct", "20pct", "30pct", "40pct", "50pct", "60pct"];
-  const getArr = m => keys.map(k => ft[m][k].mean);
+  const getArr = m => keys.map(k => ft[m][k]);
   drawLineChart("dropout-canvas", ["0%", "10%", "20%", "30%", "40%", "50%", "60% Loss"], [
     { name: "FLIGHT (45.60% @ 60% loss)", vals: getArr("FLIGHT"), col: "#0f766e", bold: true },
-    { name: "MaleCNS-Unsigned (44.4% intact)", vals: getArr("MaleCNS_Unsigned_RNN"), col: "#d97706", bold: false },
-    { name: "ConnectomeX (40.3% intact)", vals: getArr("ConnectomeX"), col: "#dc2626", bold: false }
+    { name: "MaleCNS-Unsigned (44.40% intact)", vals: getArr("MaleCNS_Unsigned_RNN"), col: "#d97706", bold: false },
+    { name: "ConnectomeX (40.30% intact)", vals: getArr("ConnectomeX"), col: "#dc2626", bold: false }
   ], 10, 60);
 }
 

@@ -10,8 +10,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Tuple
 
-import medmnist
-from medmnist import INFO
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -26,6 +24,9 @@ def load_medmnist_benchmark(
     seed: int = 42,
 ) -> Tuple[DataLoader, DataLoader, DataLoader, int]:
     """Load official MedMNIST v2 train/val/test splits upsampled to 3x32x32 RGB."""
+    import medmnist
+    from medmnist import INFO
+
     data_root.mkdir(parents=True, exist_ok=True)
     info = INFO[dataset_flag]
     data_cls = getattr(medmnist, info["python_class"])

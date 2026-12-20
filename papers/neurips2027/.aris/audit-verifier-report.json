@@ -1,6 +1,6 @@
 {
   "verifier_version": "2",
-  "paper_dir": "/home/antigravity/appleweiping/fly/papers/neurips2027",
+  "paper_dir": "papers/neurips2027",
   "assurance": "submission",
   "generated_at": "2026-12-18T17:42:22Z",
   "any_problem": false,
