@@ -220,14 +220,12 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
         protect[int(y0 + 12) : int(y1 - 12), int(x0 + 12) : int(x1 - 12)] = True
     protect[1128:1184, 2045:2225] = True
 
-    # Keep all solid arrows entering/exiting inner boxes protected:
-    # (a) DSCC Inputs -> Dendritic Compilation horizontal arrow (x=405..467, y=1185..1235)
-    protect[1185:1235, 405:467] = True
-    # (b) HMTD FlyVis -> VPN->LH vertical arrow & VPN->LH -> Compartmental Neuropils elbow arrow
-    protect[1279:1335, 1065:1105] = True
-    protect[1175:1380, int(rx_fly + 9) : 1255] = True
-    # (c) DTEP right merge bracket arrows (x=2233..2274, y=1050..1365)
-    protect[1050:1365, 2233:2274] = True
+    # Unprotect all 4 inter-subbox arrow corridors so old blunted raster arrows are cleanly wiped
+    protect[1182:1222, 403:470] = False
+    protect[1276:1330, 1054:1092] = False
+    protect[1358:1378, 1170:1259] = False
+    protect[1182:1378, 1203:1259] = False
+    protect[1065:1340, 2229:2278] = False
 
     seed = np.zeros((h, w), dtype=bool)
     seed |= rrect_sdf_mask(*top_outer, band=11.0)
@@ -247,10 +245,15 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     del_mask = ndimage.binary_dilation(del_mask, structure=np.ones((3, 3), dtype=bool), iterations=2) & (~protect)
     arr[del_mask] = 255
 
-    # Ensure spotless vertical arrow corridors with zero old arrowhead remnants
+    # Ensure spotless vertical arrow corridors and 4 inter-subbox connector corridors
     arr[382:558, int(ptr_xs[0] - 25) : int(ptr_xs[0] + 26)] = 255
     arr[472:558, int(ptr_xs[1] - 25) : int(ptr_xs[1] + 26)] = 255
     arr[382:558, int(ptr_xs[2] - 25) : int(ptr_xs[2] + 26)] = 255
+    arr[1182:1222, 403:469] = 255
+    arr[1276:1329, 1054:1092] = 255
+    arr[1358:1378, 1170:1258] = 255
+    arr[1182:1378, 1203:1258] = 255
+    arr[1065:1340, 2229:2277] = 255
 
     dpi = 200.0
     fig = plt.figure(figsize=(w / dpi, h / dpi), dpi=dpi, facecolor="#FFFFFF")
@@ -401,6 +404,71 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     draw_phase_locked_dashed_arrow(ptr_xs[0], 554.0, ptr_xs[0], 392.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
     draw_phase_locked_dashed_arrow(ptr_xs[1], 554.0, ptr_xs[1], 479.0, color=C_INNER, lw_px=4.5, n_dashes=2, gap_ratio=0.48)
     draw_phase_locked_dashed_arrow(ptr_xs[2], 554.0, ptr_xs[2], 392.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
+
+    def draw_solid_poly_arrow(
+        pts: list[tuple[float, float]],
+        color: str = "#263238",
+        lw_px: float = 4.6,
+        hl_px: float = 17.5,
+        hw_px: float = 18.0,
+        zorder: int = 6,
+    ) -> None:
+        (xa, ya), (xb, yb) = pts[-2], pts[-1]
+        dx, dy = xb - xa, yb - ya
+        dist = math.hypot(dx, dy)
+        ux, uy = dx / dist, dy / dist
+        px, py = -uy, ux
+        shaft_end = (xb - ux * hl_px * 0.78, yb - uy * hl_px * 0.78)
+        poly_pts = list(pts[:-1]) + [shaft_end]
+        ax.plot(
+            [p[0] for p in poly_pts],
+            [p[1] for p in poly_pts],
+            color=color,
+            linewidth=pt_for_px(lw_px),
+            solid_capstyle="round",
+            solid_joinstyle="round",
+            zorder=zorder,
+        )
+        hx_b, hy_b = xb - ux * hl_px, yb - uy * hl_px
+        ax.add_patch(
+            Polygon(
+                [
+                    (xb, yb),
+                    (hx_b + px * (hw_px * 0.5), hy_b + py * (hw_px * 0.5)),
+                    (hx_b - px * (hw_px * 0.5), hy_b - py * (hw_px * 0.5)),
+                ],
+                closed=True,
+                facecolor=color,
+                edgecolor="none",
+                zorder=zorder + 1,
+            )
+        )
+
+    # 4 Bottom Band razor-sharp complete vector connectors (zero blunted tips!)
+    # (a) DSCC: Inputs -> Dendritic Compilation
+    draw_solid_poly_arrow([(406.5, 1201.0), (465.5, 1201.0)], lw_px=5.0, hl_px=19.5, hw_px=20.0)
+    # (b) HMTD: FlyVis Stem -> VPN -> LH
+    draw_solid_poly_arrow([(1072.5, 1279.5), (1072.5, 1327.0)], lw_px=4.8, hl_px=18.5, hw_px=19.0)
+    # (c) HMTD: VPN -> LH -> Compartmental Neuropils (image 0 fix)
+    draw_solid_poly_arrow(
+        [(1169.5, 1368.0), (1215.5, 1368.0), (1215.5, 1201.0), (1255.0, 1201.0)],
+        lw_px=4.8,
+        hl_px=18.5,
+        hw_px=19.0,
+    )
+    # (d) DTEP: PAM/PPL1 DAN & Zonal MBON -> Predictions & LTM (image 1 fix)
+    draw_solid_poly_arrow(
+        [(2232.0, 1084.0), (2250.0, 1084.0), (2250.0, 1175.0), (2274.5, 1175.0)],
+        lw_px=4.4,
+        hl_px=15.5,
+        hw_px=16.5,
+    )
+    draw_solid_poly_arrow(
+        [(2232.0, 1319.5), (2250.0, 1319.5), (2250.0, 1230.0), (2274.5, 1230.0)],
+        lw_px=4.4,
+        hl_px=15.5,
+        hw_px=16.5,
+    )
 
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=dpi, facecolor="#FFFFFF", edgecolor="none")
