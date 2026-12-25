@@ -96,6 +96,50 @@ def _composite_preserved_real_inputs(arr: np.ndarray) -> None:
         Image.open(ebuf).convert("RGB").resize((ew, eh), Image.Resampling.LANCZOS), dtype=np.uint8
     )
 
+    # 5. Re-render crisp rounded formula tag '[ ÷ (1 + g_L) ]' inside DSCC -> Glut Shunting (g_L) (x=752..836, y=1053..1089)
+    cream_glut = tuple(
+        int(round(v)) for v in np.median(arr[1048:1053, 760:820].reshape(-1, 3), axis=0)
+    )
+    gbg_hex = "#{:02X}{:02X}{:02X}".format(*cream_glut)
+    gw, gh, gdpi = 84, 36, 200.0
+    gfig = plt.figure(figsize=(gw / gdpi, gh / gdpi), dpi=gdpi, facecolor=gbg_hex)
+    gax = gfig.add_axes([0.0, 0.0, 1.0, 1.0], frameon=False, facecolor=gbg_hex)
+    gax.set_xlim(0.0, float(gw))
+    gax.set_ylim(float(gh), 0.0)
+    gax.set_aspect("equal")
+    gax.axis("off")
+    gax.add_patch(
+        FancyBboxPatch(
+            (1.8, 3.0),
+            80.4,
+            31.0,
+            boxstyle="round,pad=0.0,rounding_size=6.5",
+            facecolor="#FFFFFF",
+            edgecolor="#525D68",
+            linewidth=2.5 * 72.0 / gdpi,
+            zorder=2,
+        )
+    )
+    gax.text(
+        42.5,
+        18.8,
+        r"$\div(1+g_L)$",
+        color="#181C22",
+        fontsize=13.5 * 72.0 / gdpi,
+        fontfamily="DejaVu Sans",
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    gbuf = io.BytesIO()
+    gfig.savefig(gbuf, format="png", dpi=gdpi, facecolor=gbg_hex, edgecolor="none")
+    plt.close(gfig)
+    gbuf.seek(0)
+    arr[1053 : 1053 + gh, 752 : 752 + gw] = np.array(
+        Image.open(gbuf).convert("RGB").resize((gw, gh), Image.Resampling.LANCZOS), dtype=np.uint8
+    )
+
 
 def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     """Erase all 12 raster dashed frames and 3 Top vertical pointer arrows via
@@ -141,11 +185,12 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     protect[784:844, 880:1800] = True      # Bottom main title ('Proposed Framework: FLIGHT', y=791..836)
     protect[174:540, 76:2610] = True       # Top pipeline stages & horizontal arrows
 
-    # Unprotect strictly the 3 vertical pointer arrow corridors below the horizontal arrows / Homogeneous Leak card
-    # Horizontal arrows sit around y=378..410; Homogeneous Leak card bottom sits at y=496
-    protect[414:560, int(ptr_xs[0] - 26) : int(ptr_xs[0] + 27)] = False
-    protect[502:560, int(ptr_xs[1] - 26) : int(ptr_xs[1] + 27)] = False
-    protect[414:560, int(ptr_xs[2] - 26) : int(ptr_xs[2] + 27)] = False
+    # Unprotect strictly the 3 vertical pointer arrow corridors all the way up to just below
+    # the horizontal arrow shafts (y=368..376) and Homogeneous Leak bottom border (y=462..467)
+    # so 100% of the old raster arrowheads (y=390..421 and y=477..504) are completely removed!
+    protect[382:560, int(ptr_xs[0] - 26) : int(ptr_xs[0] + 27)] = False
+    protect[472:560, int(ptr_xs[1] - 26) : int(ptr_xs[1] + 27)] = False
+    protect[382:560, int(ptr_xs[2] - 26) : int(ptr_xs[2] + 27)] = False
 
     # Protect interiors of Callouts 1..3 (inset by 12px)
     for x0, y0, x1, y1, _ in callouts:
@@ -191,9 +236,9 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
         seed |= rrect_sdf_mask(*bx, band=9.5)
     seed |= inner_ring
 
-    for y_top_c, px_c in [(414, ptr_xs[0]), (502, ptr_xs[1]), (414, ptr_xs[2])]:
+    for y_top_c, px_c in [(382, ptr_xs[0]), (472, ptr_xs[1]), (382, ptr_xs[2])]:
         x0_c, x1_c = int(px_c - 26), int(px_c + 27)
-        seed[y_top_c:560, x0_c:x1_c] |= (~protect[y_top_c:560, x0_c:x1_c]) & (gray[y_top_c:560, x0_c:x1_c] < 175)
+        seed[y_top_c:560, x0_c:x1_c] |= (~protect[y_top_c:560, x0_c:x1_c]) & (gray[y_top_c:560, x0_c:x1_c] < 185)
 
     fg = (~protect) & (arr.min(axis=2) < 245)
     lbl, _ = ndimage.label(fg, structure=np.ones((3, 3), dtype=int))
@@ -202,10 +247,10 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     del_mask = ndimage.binary_dilation(del_mask, structure=np.ones((3, 3), dtype=bool), iterations=2) & (~protect)
     arr[del_mask] = 255
 
-    # Ensure spotless vertical arrow corridors
-    arr[416:558, int(ptr_xs[0] - 24) : int(ptr_xs[0] + 25)] = 255
-    arr[504:558, int(ptr_xs[1] - 24) : int(ptr_xs[1] + 25)] = 255
-    arr[416:558, int(ptr_xs[2] - 24) : int(ptr_xs[2] + 25)] = 255
+    # Ensure spotless vertical arrow corridors with zero old arrowhead remnants
+    arr[382:558, int(ptr_xs[0] - 25) : int(ptr_xs[0] + 26)] = 255
+    arr[472:558, int(ptr_xs[1] - 25) : int(ptr_xs[1] + 26)] = 255
+    arr[382:558, int(ptr_xs[2] - 25) : int(ptr_xs[2] + 26)] = 255
 
     dpi = 200.0
     fig = plt.figure(figsize=(w / dpi, h / dpi), dpi=dpi, facecolor="#FFFFFF")
@@ -352,10 +397,10 @@ def _rebuild_phase_locked_dashed_borders(canvas: Image.Image) -> Image.Image:
     for bx in inner_boxes:
         draw_phase_locked_dashed_rbox(*bx, ec=C_INNER, lw_px=4.6, target_period_px=37.0, visual_dash_px=22.0)
 
-    # 3 Top Band vertical dashed pointer arrows
-    draw_phase_locked_dashed_arrow(ptr_xs[0], 554.0, ptr_xs[0], 418.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
-    draw_phase_locked_dashed_arrow(ptr_xs[1], 554.0, ptr_xs[1], 505.0, color=C_INNER, lw_px=4.5, n_dashes=2, gap_ratio=0.48)
-    draw_phase_locked_dashed_arrow(ptr_xs[2], 554.0, ptr_xs[2], 418.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
+    # 3 Top Band single-head vertical dashed pointer arrows
+    draw_phase_locked_dashed_arrow(ptr_xs[0], 554.0, ptr_xs[0], 392.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
+    draw_phase_locked_dashed_arrow(ptr_xs[1], 554.0, ptr_xs[1], 479.0, color=C_INNER, lw_px=4.5, n_dashes=2, gap_ratio=0.48)
+    draw_phase_locked_dashed_arrow(ptr_xs[2], 554.0, ptr_xs[2], 392.0, color=C_INNER, lw_px=4.5, n_dashes=4, gap_ratio=0.50)
 
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=dpi, facecolor="#FFFFFF", edgecolor="none")
