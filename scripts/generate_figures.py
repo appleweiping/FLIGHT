@@ -31,11 +31,6 @@ import matplotlib.gridspec as gridspec
 import numpy as np
 from PIL import Image, PngImagePlugin
 from pypdf import PdfReader, PdfWriter
-import torch
-import torchvision
-
-from flight.benchmarks.vision_ood import CIFAR10_MEAN, CIFAR10_STD, CORRUPTION_REGISTRY
-from scripts.run_all_experiments import build_substrates
 
 RES_DIR = ROOT / "results"
 ASSETS_DIR = ROOT / "assets"
@@ -396,7 +391,18 @@ def make_fig3_topology_spectrum(conn: dict, e8: dict) -> None:
 # ==============================================================================
 def make_fig4_ood_and_efficiency(e1: dict, e2: dict) -> None:
     fig = plt.figure(figsize=(13.4, 3.9), facecolor="#FFFFFF")
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1.35, 0.95, 1.0], wspace=0.27)
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.35, 0.95, 1.0], wspace=0.27, top=0.81, bottom=0.18)
+
+    style_map = {
+        "FLIGHT": ("FLIGHT (Ours)", COL_FLIGHT, "o", "-"),
+        "ResNet_Compact": ("ResNet-Compact (Dense)", COL_RESNET, "P", "--"),
+        "DeiT_Compact": ("ViT-Compact", COL_VIT, "^", "-."),
+        "FlyGM_GNN": ("FlyGM-GNN", COL_FLYGM, "s", "-"),
+        "MaleCNS_Unsigned_RNN": ("MaleCNS-Unsigned", COL_UNSIGNED, "d", "-"),
+        "ConnectomeX": ("ConnectomeX", COL_CONNX, "v", "-"),
+        "CfC_Liquid": ("CfC-Liquid", COL_CFC, "X", ":"),
+    }
+    legend_handles: dict[str, plt.Line2D] = {}
 
     # Panel (a): 15-Corruption Procedural CIFAR-10-C Breakdown
     ax_a = fig.add_subplot(gs[0, 0])
@@ -410,69 +416,89 @@ def make_fig4_ood_and_efficiency(e1: dict, e2: dict) -> None:
     }
     short_lbls = [short_map.get(c, c[:5]) for c in corrupt_order]
     xp = np.arange(len(corrupt_order))
-    for m_key, lbl, col, mk in [
-        ("FLIGHT", "FLIGHT (Ours)", COL_FLIGHT, "o"),
-        ("DeiT_Compact", "ViT-Compact", COL_VIT, "^"),
-        ("FlyGM_GNN", "FlyGM-GNN", COL_FLYGM, "s"),
-        ("MaleCNS_Unsigned_RNN", "MaleCNS-Unsigned", COL_UNSIGNED, "d"),
-        ("ConnectomeX", "ConnectomeX", COL_CONNX, "v"),
-    ]:
+    for m_key in ["FLIGHT", "DeiT_Compact", "FlyGM_GNN", "MaleCNS_Unsigned_RNN", "ConnectomeX"]:
+        lbl, col, mk, ls = style_map[m_key]
         vals = [e2["methods"][m_key]["per_corruption_acc"][c]["mean"] for c in corrupt_order]
-        ax_a.plot(xp, vals, marker=mk, markersize=4.5, lw=1.6 if m_key == "FLIGHT" else 1.15, color=col, label=lbl, zorder=4 if m_key == "FLIGHT" else 3)
+        (ln,) = ax_a.plot(
+            xp, vals, marker=mk, markersize=4.4, lw=1.7 if m_key == "FLIGHT" else 1.15,
+            linestyle=ls, color=col, label=lbl, zorder=4 if m_key == "FLIGHT" else 3,
+        )
+        legend_handles.setdefault(m_key, ln)
 
     ax_a.set_xticks(xp)
     ax_a.set_xticklabels(short_lbls, rotation=38, ha="right", fontsize=7.0)
     ax_a.set_ylabel("Mean Accuracy Across Severities 1–5 (%)")
-    ax_a.set_ylim(14, 58)
-    ax_a.set_title("(a) 15-Corruption Procedural CIFAR-10-C OOD Profile", loc="left")
-    ax_a.legend(loc="lower left", ncol=2, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", fontsize=6.6)
+    ax_a.set_ylim(15, 57.5)
+    ax_a.set_title("(a) 15-Corruption Procedural CIFAR-10-C OOD Profile", loc="left", pad=6)
 
     # Panel (b): Severity 1 -> 5 Degradation Curves
     ax_b = fig.add_subplot(gs[0, 1])
     _clean_ax(ax_b, grid_axis="both")
     sevs = np.arange(1, 6)
-    for m_key, lbl, col, ls in [
-        ("FLIGHT", "FLIGHT (Ours, 70.03% Ret.)", COL_FLIGHT, "-"),
-        ("ResNet_Compact", "ResNet-Compact (63.88% Ret.)", COL_RESNET, "--"),
-        ("DeiT_Compact", "ViT-Compact", COL_VIT, "-."),
-        ("FlyGM_GNN", "FlyGM-GNN", COL_FLYGM, "-"),
-        ("MaleCNS_Unsigned_RNN", "MaleCNS-Unsigned", COL_UNSIGNED, "-"),
-        ("ConnectomeX", "ConnectomeX", COL_CONNX, "-"),
-    ]:
+    for m_key in ["FLIGHT", "ResNet_Compact", "DeiT_Compact", "FlyGM_GNN", "MaleCNS_Unsigned_RNN", "ConnectomeX"]:
+        lbl, col, mk, ls = style_map[m_key]
         means = np.array([e2["methods"][m_key]["per_severity_acc"][k]["mean"] for k in range(5)])
         stds = np.array([e2["methods"][m_key]["per_severity_acc"][k]["std"] for k in range(5)])
-        ax_b.plot(sevs, means, marker="o", markersize=4.2, lw=1.8 if m_key == "FLIGHT" else 1.2, linestyle=ls, color=col, label=lbl)
+        (ln,) = ax_b.plot(
+            sevs, means, marker=mk, markersize=4.3, lw=1.8 if m_key == "FLIGHT" else 1.2,
+            linestyle=ls, color=col, label=lbl,
+        )
+        legend_handles.setdefault(m_key, ln)
         if m_key in ("FLIGHT", "ConnectomeX"):
             ax_b.fill_between(sevs, means - stds, means + stds, color=col, alpha=0.13)
+    ax_b.text(
+        0.97, 0.95,
+        "OOD Retention:\nFLIGHT 70.03% vs. ResNet 63.88%",
+        transform=ax_b.transAxes, ha="right", va="top", fontsize=6.4, color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.6),
+    )
     ax_b.set_xticks(sevs)
     ax_b.set_xlabel("Corruption Severity Level (1 → 5)")
     ax_b.set_ylabel("Corrupted Test Accuracy (%)")
     ax_b.set_ylim(18, 55.5)
-    ax_b.set_title("(b) OOD Degradation by Severity", loc="left")
-    ax_b.legend(loc="upper right", frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", fontsize=6.2)
+    ax_b.set_title("(b) OOD Degradation by Severity", loc="left", pad=6)
 
     # Panel (c): Label Efficiency (10%-100% of 5,000 CIFAR-10 Samples)
     ax_c = fig.add_subplot(gs[0, 2])
     _clean_ax(ax_c, grid_axis="both")
     fracs = [10, 25, 50, 100]
     fkeys = ["0.10", "0.25", "0.50", "1.00"]
-    for m_key, lbl, col, ls in [
-        ("ResNet_Compact", "ResNet-Compact (Dense)", COL_RESNET, "--"),
-        ("FLIGHT", "FLIGHT (Ours)", COL_FLIGHT, "-"),
-        ("MaleCNS_Unsigned_RNN", "MaleCNS-Unsigned", COL_UNSIGNED, "-"),
-        ("DeiT_Compact", "ViT-Compact", COL_VIT, "-."),
-        ("ConnectomeX", "ConnectomeX", COL_CONNX, "-"),
-        ("CfC_Liquid", "CfC-Liquid", COL_CFC, ":"),
-    ]:
+    for m_key in ["ResNet_Compact", "FLIGHT", "MaleCNS_Unsigned_RNN", "DeiT_Compact", "ConnectomeX", "CfC_Liquid"]:
+        lbl, col, mk, ls = style_map[m_key]
         ys = [e1["label_efficiency"][m_key][fk]["mean"] for fk in fkeys]
-        ax_c.plot(fracs, ys, marker="o", markersize=4.5, lw=1.9 if m_key == "FLIGHT" else 1.2, linestyle=ls, color=col, label=lbl)
+        (ln,) = ax_c.plot(
+            fracs, ys, marker=mk, markersize=4.5, lw=1.9 if m_key == "FLIGHT" else 1.2,
+            linestyle=ls, color=col, label=lbl,
+        )
+        legend_handles.setdefault(m_key, ln)
+    ax_c.set_xscale("log")
+    ax_c.set_xlim(8.5, 118)
     ax_c.set_xticks(fracs)
-    ax_c.set_xticklabels(["10%\n(500)", "25%\n(1.25k)", "50%\n(2.5k)", "100%\n(5.0k)"])
+    ax_c.minorticks_off()
+    ax_c.get_xaxis().set_major_formatter(
+        matplotlib.ticker.FixedFormatter(["10%\n(500)", "25%\n(1.25k)", "50%\n(2.5k)", "100%\n(5.0k)"])
+    )
+    ax_c.tick_params(axis="x", labelsize=7.0)
     ax_c.set_xlabel("Training Label Budget (CIFAR-10 Samples)")
     ax_c.set_ylabel("Clean Top-1 Accuracy (%)")
     ax_c.set_ylim(20, 64)
-    ax_c.set_title("(c) Low-Data Sample Efficiency", loc="left")
-    ax_c.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", fontsize=6.5)
+    ax_c.set_title("(c) Low-Data Sample Efficiency", loc="left", pad=6)
+
+    ordered_keys = ["FLIGHT", "ResNet_Compact", "DeiT_Compact", "FlyGM_GNN", "MaleCNS_Unsigned_RNN", "ConnectomeX", "CfC_Liquid"]
+    fig.legend(
+        [legend_handles[k] for k in ordered_keys],
+        [style_map[k][0] for k in ordered_keys],
+        loc="upper center",
+        bbox_to_anchor=(0.50, 0.985),
+        ncol=7,
+        frameon=True,
+        facecolor="#FFFFFF",
+        edgecolor="#CBD5E1",
+        fontsize=7.3,
+        columnspacing=1.1,
+        handletextpad=0.4,
+        borderpad=0.35,
+    )
 
     _save_multi(fig, "fig4_ood_and_efficiency")
 
@@ -556,6 +582,11 @@ def make_fig5_lesions_cka_qualitative(e1: dict, e3: dict, e8: dict) -> None:
     ax_c.set_title(r"(c) Neuropil CKA & Leak $\bar{\alpha}_c$", loc="left")
 
     # Panel (d): Real Dataset Qualitative & Boundary Failure Cases (Converged Primary Checkpoint)
+    import torch
+    import torchvision
+    from flight.benchmarks.vision_ood import CIFAR10_MEAN, CIFAR10_STD, CORRUPTION_REGISTRY
+    from scripts.run_all_experiments import build_substrates
+
     ax_d = fig.add_subplot(gs[0, 3])
     ax_d.axis("off")
     ax_d.set_title("(d) Real OOD & Clinical Cases", loc="left", pad=16)
@@ -666,20 +697,34 @@ def make_fig5_lesions_cka_qualitative(e1: dict, e3: dict, e8: dict) -> None:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", choices=["fig1", "fig3", "fig4", "fig5"], default=None)
+    args = ap.parse_args()
+
     print("Generating publication vector figures directly from verified results/*.json...")
-    conn = _load("connectome_structural_diagnostics.json")
     e1 = _load("e1_vision_cifar10.json")
     e2 = _load("e2_ood_cifar10c.json")
+    if args.only == "fig4":
+        make_fig4_ood_and_efficiency(e1, e2)
+        print("FIG4_GENERATED_SUCCESSFULLY")
+        return
+
+    conn = _load("connectome_structural_diagnostics.json")
     e3 = _load("e3_biomedical_medmnist.json")
     e4 = _load("e4_temporal_stream.json")
     e5 = _load("e5_grounded_reasoning.json")
     e6 = _load("e6_continual_splitcifar.json")
     e8 = _load("e8_theory_lesions_diagnostics.json")
 
-    make_fig1_teaser(e1, e2, e3, e4, e5, e6)
-    make_fig3_topology_spectrum(conn, e8)
-    make_fig4_ood_and_efficiency(e1, e2)
-    make_fig5_lesions_cka_qualitative(e1, e3, e8)
+    if args.only in (None, "fig1"):
+        make_fig1_teaser(e1, e2, e3, e4, e5, e6)
+    if args.only in (None, "fig3"):
+        make_fig3_topology_spectrum(conn, e8)
+    if args.only in (None, "fig4"):
+        make_fig4_ood_and_efficiency(e1, e2)
+    if args.only in (None, "fig5"):
+        make_fig5_lesions_cka_qualitative(e1, e3, e8)
     print("ALL_VECTOR_FIGURES_GENERATED_SUCCESSFULLY")
 
 
