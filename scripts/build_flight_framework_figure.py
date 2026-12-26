@@ -22,6 +22,7 @@ import shutil
 
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib.patches import Circle
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageFilter
@@ -118,6 +119,16 @@ def preclean_raw_plate(raw: np.ndarray) -> tuple[np.ndarray, tuple[int, int, int
     # 4. Stage 3 Bottom-Left ('Zonal MBON Consolidation'): '\Omega_3 Cosine Homeostasis' strictly inside dashed box
     arr[674:686, 935:1055] = 255
 
+    # 5. Top-Right ('21-Graph Collapse'): erase deformed 'Maslov-Sneppen Nulls' circle cluster & fuzzy 'Rank 20 / 21' dot
+    #    Leave 'Maslov-Sneppen' (x>=1212, y=122..136), 'Nulls' (x>=1240, y=139..153), and 'Rank 20 / 21' (x>=1208) intact!
+    arr[130:138, 1174:1210] = 255
+    arr[138:181, 1174:1226] = 255
+    arr[223:240, 1189:1208] = 255
+
+    # 6. Stage 3 Bottom-Right ('Continual & Vision Readout'): erase all 4 scatter clusters containing collapsed dot artifacts
+    #    (strictly between 'T1..T5' at y<=593 and 'Rank 1 / 21 | #1 MedMNIST' at y>=671)
+    arr[596:668, 1152:1264] = 255
+
     return arr, top_rect, s1_rect, split_x
 
 
@@ -203,6 +214,87 @@ def main() -> int:
         va="center",
         zorder=9,
     )
+
+    # 5. Top-Right ('21-Graph Collapse'): crisp, mathematically round, zero-overlap Maslov-Sneppen Nulls circles
+    #    Minimum center-to-center distance >= 8.6 raw px for radius = 3.35 raw px -> zero overlap or distortion!
+    null_cx, null_cy = 1198.5, 155.5
+    null_nodes = [
+        # Outer 10-circle ring (R = 16.2 raw px)
+        *(
+            (
+                null_cx + 16.2 * np.cos(np.deg2rad(ang)),
+                null_cy + 16.2 * np.sin(np.deg2rad(ang)),
+                ang in (-72, -36),
+            )
+            for ang in (-108, -72, -36, 0, 36, 72, 108, 144, 180, -144)
+        ),
+        # Inner 5-circle ring (R = 7.6 raw px -> chord = 2*7.6*sin(36 deg) = 8.93 raw px > 6.7 raw px!)
+        *(
+            (
+                null_cx + 7.6 * np.cos(np.deg2rad(ang)),
+                null_cy + 7.6 * np.sin(np.deg2rad(ang)),
+                False,
+            )
+            for ang in (-90, -18, 54, 126, 198)
+        ),
+    ]
+    # Thin subtle graph edges inside the null cluster for authentic connectome-null look
+    for i_n in range(10, 15):
+        nx0, ny0, _ = null_nodes[i_n]
+        nx1, ny1, _ = null_nodes[10 + ((i_n - 9) % 5)]
+        ax.plot([nx0 * S, nx1 * S], [ny0 * S, ny1 * S], color="#94A3B8", linewidth=pt(1.1), zorder=6)
+    for nx, ny, is_teal in null_nodes:
+        fc = "#7FB5B5" if is_teal else "#CBD5E1"
+        ec = "#1F4E52" if is_teal else "#334155"
+        ax.add_patch(
+            Circle(
+                m_pt(float(nx), float(ny)),
+                radius=3.3 * S,
+                facecolor=fc,
+                edgecolor=ec,
+                linewidth=pt(1.8),
+                zorder=8,
+            )
+        )
+    # Crisp round Rank 20 / 21 terracotta circle
+    ax.add_patch(
+        Circle(
+            m_pt(1197.0, 231.0),
+            radius=3.8 * S,
+            facecolor="#D47A6A",
+            edgecolor="#5C241B",
+            linewidth=pt(1.9),
+            zorder=8,
+        )
+    )
+
+    # 6. Stage 3 Bottom-Right ('Continual & Vision Readout'): 4 crisp, round, zero-overlap embedding clusters
+    #    Each cluster has 1 center circle + 7 outer ring circles (R = 9.0 raw px -> chord = 7.81 raw px > 2*2.75 = 5.5 raw px!)
+    cluster_specs = [
+        (1176.0, 619.5, "#6AA0A2", "#23494B", 12.0),   # Sage-teal cluster
+        (1221.0, 614.0, "#D9AC6B", "#6E4D1F", 28.0),   # Warm-ochre cluster
+        (1185.0, 651.0, "#D27D67", "#6B2E1F", 40.0),   # Terracotta cluster
+        (1230.0, 648.5, "#7F99B5", "#2F455E", 18.0),   # Steel-slate cluster
+    ]
+    for ccx, ccy, c_fc, c_ec, phase_deg in cluster_specs:
+        pts = [(ccx, ccy)] + [
+            (
+                ccx + 9.2 * np.cos(np.deg2rad(phase_deg + k * (360.0 / 7.0))),
+                ccy + 9.2 * np.sin(np.deg2rad(phase_deg + k * (360.0 / 7.0))),
+            )
+            for k in range(7)
+        ]
+        for px_c, py_c in pts:
+            ax.add_patch(
+                Circle(
+                    m_pt(float(px_c), float(py_c)),
+                    radius=2.75 * S,
+                    facecolor=c_fc,
+                    edgecolor=c_ec,
+                    linewidth=pt(1.45),
+                    zorder=8,
+                )
+            )
 
     out_png = ASSETS_DIR / "flight_framework.png"
     out_pdf = ASSETS_DIR / "flight_framework.pdf"
